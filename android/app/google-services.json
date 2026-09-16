@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "428416492734",
+    "project_id": "christone-f675e",
+    "storage_bucket": "christone-f675e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:428416492734:android:926b7a924c63183b2f6aef",
+        "android_client_info": {
+          "package_name": "com.example.christone"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "428416492734-os4oh25fkfdmtatqtnmpiugsuj3g6buh.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAQvYCfixrvxk7bk6NOEqnzV6jgrc2iGQI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "428416492734-os4oh25fkfdmtatqtnmpiugsuj3g6buh.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

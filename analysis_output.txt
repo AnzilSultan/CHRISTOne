@@ -1,0 +1,583 @@
+﻿Analyzing MainProject...                                        
+
+warning - 'avoid_returning_null_for_future' was removed in Dart '3.3.0' Try removing the reference to 'avoid_returning_null_for_future' - analysis_options.yaml:25:5 - removed_lint
+   info - Don't invoke 'print' in production code. Try using a logging framework - fix_errors.dart:6:5 - avoid_print
+   info - Local variables should be final. Try making the variable final - fix_errors.dart:14:7 - prefer_final_locals
+   info - Don't invoke 'print' in production code. Try using a logging framework - fix_errors.dart:56:3 - avoid_print
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\app.dart:3:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\app.dart:4:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\config\router\app_router.dart:5:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\config\router\app_router.dart:6:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\config\router\app_router.dart:6:8 - always_use_package_imports
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:9:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:10:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:11:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:12:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:15:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:16:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:19:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:20:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:21:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:22:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:23:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:26:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:27:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:28:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:29:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:32:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:33:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:34:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:35:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:36:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:39:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:40:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:41:1 - directives_ordering
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\config\router\app_router.dart:43:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\config\router\route_guards.dart:3:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\config\router\route_guards.dart:4:1 - directives_ordering
+warning - Unused import: 'package:christone/features/auth/presentation/providers/auth_state.dart'. Try removing the import directive - lib\config\router\route_guards.dart:4:8 - unused_import
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\config\router\route_guards.dart:5:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\config\theme\app_theme.dart:2:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\config\theme\app_theme.dart:3:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\config\theme\app_theme.dart:4:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\config\theme\app_theme.dart:4:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\config\theme\app_theme.dart:5:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\config\theme\theme_extensions.dart:2:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\core\extensions\context_extensions.dart:2:1 - directives_ordering
+   info - Unnecessary 'this.' qualifier. Try removing 'this.' - lib\core\extensions\num_extensions.dart:8:33 - unnecessary_this
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\data\datasources\firebase_auth_datasource.dart:2:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\data\datasources\firebase_auth_datasource.dart:4:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\data\models\user_model.dart:2:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\data\repositories\auth_repository.dart:2:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\data\repositories\auth_repository.dart:3:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\data\repositories\auth_repository.dart:6:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\domain\repositories\auth_repository_interface.dart:2:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\providers\auth_provider.dart:3:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\screens\login_screen.dart:4:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\screens\login_screen.dart:5:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\screens\login_screen.dart:6:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\screens\login_screen.dart:11:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\screens\login_screen.dart:12:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\screens\onboarding_screen.dart:4:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\screens\onboarding_screen.dart:6:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\screens\onboarding_screen.dart:8:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\screens\onboarding_screen.dart:9:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\screens\onboarding_screen.dart:10:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\screens\onboarding_screen.dart:11:1 - directives_ordering
+   info - Unnecessary use of double quotes. Try using single quotes unless the string contains single quotes - lib\features\auth\presentation\screens\onboarding_screen.dart:75:44 - prefer_single_quotes
+warning - The value of the local variable 'authRepo' isn't used. Try removing the variable or using it - lib\features\auth\presentation\screens\onboarding_screen.dart:97:13 - unused_local_variable
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\screens\signup_screen.dart:4:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\screens\signup_screen.dart:5:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\screens\signup_screen.dart:6:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\screens\signup_screen.dart:11:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\screens\signup_screen.dart:12:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\screens\splash_screen.dart:4:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\screens\splash_screen.dart:5:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\screens\splash_screen.dart:6:1 - directives_ordering
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\auth\presentation\screens\splash_screen.dart:67:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\auth\presentation\screens\splash_screen.dart:106:37 - deprecated_member_use
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\widgets\auth_header.dart:2:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\widgets\auth_header.dart:3:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\auth\presentation\widgets\social_login_button.dart:2:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\data\models\application_model.dart:2:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\data\models\event_model.dart:2:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\data\models\project_model.dart:2:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\data\repositories\campus_repository.dart:3:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\data\repositories\campus_repository.dart:4:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\data\repositories\campus_repository.dart:6:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\data\repositories\campus_repository.dart:7:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\campus\data\repositories\campus_repository.dart:9:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\data\repositories\campus_repository.dart:10:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\campus\data\repositories\campus_repository.dart:10:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\data\repositories\campus_repository.dart:11:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\campus\data\repositories\campus_repository.dart:11:8 - always_use_package_imports
+   info - The imported package 'collection' isn't a dependency of the importing package. Try adding a dependency for 'collection' in the 'pubspec.yaml' file - lib\features\campus\domain\entities\project.dart:1:8 - depend_on_referenced_packages
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\domain\repositories\campus_repository_interface.dart:2:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\campus\domain\repositories\campus_repository_interface.dart:3:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\domain\repositories\campus_repository_interface.dart:4:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\campus\domain\repositories\campus_repository_interface.dart:4:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\domain\repositories\campus_repository_interface.dart:5:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\campus\domain\repositories\campus_repository_interface.dart:5:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\presentation\providers\campus_provider.dart:2:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\presentation\providers\campus_provider.dart:3:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\presentation\providers\campus_provider.dart:4:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\presentation\providers\campus_provider.dart:6:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\presentation\providers\campus_provider.dart:7:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\presentation\screens\application_form_screen.dart:3:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\presentation\screens\application_form_screen.dart:7:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\campus\presentation\screens\application_form_screen.dart:8:8 - always_use_package_imports
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\features\campus\presentation\screens\application_form_screen.dart:9:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\presentation\screens\campus_screen.dart:3:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\presentation\screens\campus_screen.dart:4:1 - directives_ordering
+warning - Unused import: 'package:christone/config/theme/app_colors.dart'. Try removing the import directive - lib\features\campus\presentation\screens\campus_screen.dart:4:8 - unused_import
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\presentation\screens\campus_screen.dart:6:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\presentation\screens\campus_screen.dart:7:1 - directives_ordering
+warning - Unused import: 'package:christone/core/extensions/date_extensions.dart'. Try removing the import directive - lib\features\campus\presentation\screens\campus_screen.dart:9:8 - unused_import
+warning - Unused import: 'package:christone/shared/widgets/cards/info_card.dart'. Try removing the import directive - lib\features\campus\presentation\screens\campus_screen.dart:10:8 - unused_import
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\presentation\screens\campus_screen.dart:11:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\presentation\screens\campus_screen.dart:13:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\presentation\screens\campus_screen.dart:15:1 - directives_ordering
+warning - The value of the local variable 'selectedTab' isn't used. Try removing the variable or using it - lib\features\campus\presentation\screens\campus_screen.dart:47:11 - unused_local_variable
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\presentation\screens\event_detail_screen.dart:3:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\campus\presentation\screens\event_detail_screen.dart:9:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\presentation\screens\project_detail_screen.dart:3:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\presentation\screens\project_detail_screen.dart:10:1 - directives_ordering
+warning - Unused import: 'package:christone/shared/widgets/feedback/shimmer_loading.dart'. Try removing the import directive - lib\features\campus\presentation\screens\project_detail_screen.dart:10:8 - unused_import
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\campus\presentation\screens\project_detail_screen.dart:11:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\campus\presentation\screens\project_detail_screen.dart:12:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\data\models\budget_model.dart:2:8 - always_use_package_imports
+   info - Method invocation or property access on a 'dynamic' target. Try giving the target a type - lib\features\dashboard\data\models\budget_model.dart:19:20 - avoid_dynamic_calls
+   info - Method invocation or property access on a 'dynamic' target. Try giving the target a type - lib\features\dashboard\data\models\budget_model.dart:21:9 - avoid_dynamic_calls
+   info - Method invocation or property access on a 'dynamic' target. Try giving the target a type - lib\features\dashboard\data\models\budget_model.dart:21:68 - avoid_dynamic_calls
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\data\models\savings_goal_model.dart:2:8 - always_use_package_imports
+   info - Method invocation or property access on a 'dynamic' target. Try giving the target a type - lib\features\dashboard\data\models\savings_goal_model.dart:23:21 - avoid_dynamic_calls
+   info - Method invocation or property access on a 'dynamic' target. Try giving the target a type - lib\features\dashboard\data\models\savings_goal_model.dart:24:22 - avoid_dynamic_calls
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\data\models\transaction_model.dart:2:1 - directives_ordering
+   info - Method invocation or property access on a 'dynamic' target. Try giving the target a type - lib\features\dashboard\data\models\transaction_model.dart:25:15 - avoid_dynamic_calls
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\data\repositories\dashboard_repository.dart:3:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\data\repositories\dashboard_repository.dart:4:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\data\repositories\dashboard_repository.dart:4:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\data\repositories\dashboard_repository.dart:5:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\data\repositories\dashboard_repository.dart:6:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\data\repositories\dashboard_repository.dart:6:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\data\repositories\dashboard_repository.dart:7:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\data\repositories\dashboard_repository.dart:7:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\data\repositories\dashboard_repository.dart:8:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\data\repositories\dashboard_repository.dart:9:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\data\repositories\dashboard_repository.dart:10:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\data\repositories\dashboard_repository.dart:10:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\data\repositories\dashboard_repository.dart:11:8 - always_use_package_imports
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\features\dashboard\data\repositories\dashboard_repository.dart:12:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\domain\entities\transaction.dart:2:1 - directives_ordering
+warning - Unused import: 'package:christone/config/theme/theme_extensions.dart'. Try removing the import directive - lib\features\dashboard\domain\entities\transaction.dart:2:8 - unused_import
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\domain\repositories\dashboard_repository_interface.dart:2:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\domain\repositories\dashboard_repository_interface.dart:3:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\domain\repositories\dashboard_repository_interface.dart:4:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\domain\repositories\dashboard_repository_interface.dart:4:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\domain\repositories\dashboard_repository_interface.dart:5:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\providers\dashboard_provider.dart:2:1 - directives_ordering
+warning - Unused import: 'package:cloud_firestore/cloud_firestore.dart'. Try removing the import directive - lib\features\dashboard\presentation\providers\dashboard_provider.dart:4:8 - unused_import
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\presentation\providers\dashboard_provider.dart:5:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\providers\dashboard_provider.dart:6:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\presentation\providers\dashboard_provider.dart:6:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\presentation\providers\dashboard_provider.dart:7:8 - always_use_package_imports
+   info - The parameter name 'sum' matches a visible type name. Try adding a name for the parameter or changing the parameter name to not match an existing type - lib\features\dashboard\presentation\providers\dashboard_provider.dart:26:21 - avoid_types_as_parameter_names
+   info - The parameter name 'sum' matches a visible type name. Try adding a name for the parameter or changing the parameter name to not match an existing type - lib\features\dashboard\presentation\providers\dashboard_provider.dart:34:21 - avoid_types_as_parameter_names
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\providers\firebase_providers.dart:2:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\providers\firebase_providers.dart:3:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\providers\firebase_providers.dart:5:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\providers\firebase_providers.dart:6:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\add_transaction_screen.dart:3:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\add_transaction_screen.dart:4:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\add_transaction_screen.dart:5:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\add_transaction_screen.dart:6:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\add_transaction_screen.dart:7:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\presentation\screens\add_transaction_screen.dart:10:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\presentation\screens\add_transaction_screen.dart:11:8 - always_use_package_imports
+warning - Unused import: '../providers/firebase_providers.dart'. Try removing the import directive - lib\features\dashboard\presentation\screens\add_transaction_screen.dart:11:8 - unused_import
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\add_transaction_screen.dart:12:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\presentation\screens\add_transaction_screen.dart:12:8 - always_use_package_imports
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\features\dashboard\presentation\screens\add_transaction_screen.dart:13:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\analytics_screen.dart:3:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\analytics_screen.dart:4:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\analytics_screen.dart:5:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\analytics_screen.dart:9:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\analytics_screen.dart:11:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\presentation\screens\analytics_screen.dart:15:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\analytics_screen.dart:16:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\presentation\screens\analytics_screen.dart:16:8 - always_use_package_imports
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\dashboard\presentation\screens\analytics_screen.dart:58:13 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\dashboard\presentation\screens\analytics_screen.dart:147:69 - deprecated_member_use
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\dashboard_screen.dart:3:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\dashboard_screen.dart:4:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\dashboard_screen.dart:5:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\dashboard_screen.dart:7:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\dashboard_screen.dart:10:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\dashboard_screen.dart:11:1 - directives_ordering
+warning - Unused import: 'package:christone/core/constants/app_constants.dart'. Try removing the import directive - lib\features\dashboard\presentation\screens\dashboard_screen.dart:11:8 - unused_import
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\dashboard_screen.dart:12:1 - directives_ordering
+warning - Unused import: 'package:christone/shared/widgets/cards/stat_card.dart'. Try removing the import directive - lib\features\dashboard\presentation\screens\dashboard_screen.dart:13:8 - unused_import
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\dashboard_screen.dart:14:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\dashboard_screen.dart:16:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\dashboard_screen.dart:17:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\dashboard_screen.dart:19:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\presentation\screens\dashboard_screen.dart:22:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\presentation\screens\dashboard_screen.dart:23:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\dashboard_screen.dart:24:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\presentation\screens\dashboard_screen.dart:24:8 - always_use_package_imports
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\dashboard\presentation\screens\dashboard_screen.dart:296:70 - deprecated_member_use
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\savings_screen.dart:3:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\savings_screen.dart:7:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\savings_screen.dart:9:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\savings_screen.dart:11:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\savings_screen.dart:12:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\presentation\screens\savings_screen.dart:15:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\presentation\screens\savings_screen.dart:16:8 - always_use_package_imports
+   info - Place 'package:' imports before relative imports. Try sorting the directives - lib\features\dashboard\presentation\screens\savings_screen.dart:17:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\transactions_screen.dart:3:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\transactions_screen.dart:6:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\transactions_screen.dart:8:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\transactions_screen.dart:9:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\presentation\screens\transactions_screen.dart:11:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\presentation\screens\transactions_screen.dart:12:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\dashboard\presentation\screens\transactions_screen.dart:13:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\dashboard\presentation\screens\transactions_screen.dart:13:8 - always_use_package_imports
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\dashboard\presentation\screens\transactions_screen.dart:173:74 - deprecated_member_use
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\home\presentation\screens\home_screen.dart:4:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\home\presentation\screens\home_screen.dart:6:1 - directives_ordering
+warning - Unused import: 'package:christone/config/theme/app_colors.dart'. Try removing the import directive - lib\features\home\presentation\screens\home_screen.dart:6:8 - unused_import
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\home\presentation\screens\home_screen.dart:8:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\home\presentation\screens\home_screen.dart:9:1 - directives_ordering
+warning - Unused import: 'package:christone/config/theme/theme_extensions.dart'. Try removing the import directive - lib\features\home\presentation\screens\home_screen.dart:10:8 - unused_import
+warning - Unused import: 'package:christone/core/extensions/num_extensions.dart'. Try removing the import directive - lib\features\home\presentation\screens\home_screen.dart:12:8 - unused_import
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\home\presentation\screens\home_screen.dart:13:1 - directives_ordering
+warning - Unused import: 'package:christone/core/extensions/date_extensions.dart'. Try removing the import directive - lib\features\home\presentation\screens\home_screen.dart:13:8 - unused_import
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\home\presentation\screens\home_screen.dart:14:1 - directives_ordering
+warning - Unused import: 'package:christone/core/constants/app_constants.dart'. Try removing the import directive - lib\features\home\presentation\screens\home_screen.dart:14:8 - unused_import
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\home\presentation\screens\home_screen.dart:15:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\home\presentation\screens\home_screen.dart:18:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\home\presentation\screens\home_screen.dart:20:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\home\presentation\screens\home_screen.dart:22:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\home\presentation\screens\home_screen.dart:25:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\home\presentation\screens\home_screen.dart:26:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\home\presentation\screens\home_screen.dart:28:1 - directives_ordering
+warning - Duplicate import. Try removing all but one import of the library - lib\features\home\presentation\screens\home_screen.dart:30:8 - duplicate_import
+warning - The receiver can't be 'null' because of short-circuiting, so the null-aware operator '?.' can't be used. Try replacing the operator '?.' with '.' - lib\features\home\presentation\screens\home_screen.dart:60:40 - invalid_null_aware_operator
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:74:22 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\home\presentation\screens\home_screen.dart:88:66 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:111:17 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\home\presentation\screens\home_screen.dart:122:49 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:125:25 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:167:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:170:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:172:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:181:23 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:183:23 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:185:23 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:191:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:199:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:200:17 - prefer_const_constructors
+   info - Method invocation or property access on a 'dynamic' target. Try giving the target a type - lib\features\home\presentation\screens\home_screen.dart:204:40 - avoid_dynamic_calls
+   info - Method invocation or property access on a 'dynamic' target. Try giving the target a type - lib\features\home\presentation\screens\home_screen.dart:204:40 - avoid_dynamic_calls
+   info - Method invocation or property access on a 'dynamic' target. Try giving the target a type - lib\features\home\presentation\screens\home_screen.dart:205:25 - avoid_dynamic_calls
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:206:30 - prefer_const_constructors
+   info - Method invocation or property access on a 'dynamic' target. Try giving the target a type - lib\features\home\presentation\screens\home_screen.dart:218:36 - avoid_dynamic_calls
+   info - Method invocation or property access on a 'dynamic' target. Try giving the target a type - lib\features\home\presentation\screens\home_screen.dart:221:44 - avoid_dynamic_calls
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:230:42 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:233:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:236:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:238:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:242:30 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:243:34 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:276:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:279:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:281:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:282:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:286:30 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:300:37 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\home\presentation\screens\home_screen.dart:302:82 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\home\presentation\screens\home_screen.dart:304:92 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:306:38 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:311:44 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:323:33 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:330:33 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:345:42 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:348:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:363:22 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\home\presentation\screens\home_screen.dart:365:59 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:374:11 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:387:15 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:388:16 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\home\presentation\screens\home_screen.dart:392:70 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\home\presentation\screens\home_screen.dart:395:33 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:397:21 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:411:11 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:418:11 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\home\presentation\screens\home_screen.dart:421:86 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\home_screen.dart:422:15 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\home\presentation\screens\home_screen.dart:426:56 - deprecated_member_use
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\home\presentation\screens\notifications_screen.dart:2:1 - directives_ordering
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\notifications_screen.dart:108:22 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\home\presentation\screens\notifications_screen.dart:120:58 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\notifications_screen.dart:122:19 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\home\presentation\screens\notifications_screen.dart:126:60 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\notifications_screen.dart:142:32 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\home\presentation\screens\notifications_screen.dart:172:42 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\notifications_screen.dart:173:18 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\notifications_screen.dart:178:24 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\home\presentation\screens\notifications_screen.dart:180:34 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\notifications_screen.dart:189:13 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\notifications_screen.dart:215:19 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\home\presentation\screens\notifications_screen.dart:219:60 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\home\presentation\screens\notifications_screen.dart:222:19 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\home\presentation\screens\notifications_screen.dart:226:60 - deprecated_member_use
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\data\models\meal_model.dart:2:8 - always_use_package_imports
+   info - Method invocation or property access on a 'dynamic' target. Try giving the target a type - lib\features\meals\data\models\meal_model.dart:30:14 - avoid_dynamic_calls
+   info - Method invocation or property access on a 'dynamic' target. Try giving the target a type - lib\features\meals\data\models\meal_model.dart:31:24 - avoid_dynamic_calls
+   info - Method invocation or property access on a 'dynamic' target. Try giving the target a type - lib\features\meals\data\models\meal_model.dart:35:15 - avoid_dynamic_calls
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\data\models\meal_plan_model.dart:2:8 - always_use_package_imports
+   info - Method invocation or property access on a 'dynamic' target. Try giving the target a type - lib\features\meals\data\models\meal_plan_model.dart:27:21 - avoid_dynamic_calls
+   info - Method invocation or property access on a 'dynamic' target. Try giving the target a type - lib\features\meals\data\models\meal_plan_model.dart:28:22 - avoid_dynamic_calls
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\data\repositories\meals_repository.dart:3:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\data\repositories\meals_repository.dart:4:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\data\repositories\meals_repository.dart:4:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\data\repositories\meals_repository.dart:5:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\data\repositories\meals_repository.dart:6:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\data\repositories\meals_repository.dart:7:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\data\repositories\meals_repository.dart:8:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\data\repositories\meals_repository.dart:9:8 - always_use_package_imports
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\meals\data\repositories\meals_repository.dart:46:16 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\meals\data\repositories\meals_repository.dart:46:21 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\meals\data\repositories\meals_repository.dart:100:16 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\meals\data\repositories\meals_repository.dart:100:21 - prefer_const_constructors
+   info - The imported package 'collection' isn't a dependency of the importing package. Try adding a dependency for 'collection' in the 'pubspec.yaml' file - lib\features\meals\domain\entities\meal.dart:1:8 - depend_on_referenced_packages
+   info - The imported package 'collection' isn't a dependency of the importing package. Try adding a dependency for 'collection' in the 'pubspec.yaml' file - lib\features\meals\domain\entities\meal_plan.dart:1:8 - depend_on_referenced_packages
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\domain\repositories\meals_repository_interface.dart:2:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\domain\repositories\meals_repository_interface.dart:3:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\domain\repositories\meals_repository_interface.dart:4:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\providers\meals_provider.dart:3:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\providers\meals_provider.dart:4:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\providers\meals_provider.dart:5:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\providers\meals_provider.dart:6:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\providers\meals_provider.dart:6:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\budget_input_screen.dart:3:8 - always_use_package_imports
+warning - Unused import: '../../../../config/theme/app_colors.dart'. Try removing the import directive - lib\features\meals\presentation\screens\budget_input_screen.dart:3:8 - unused_import
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\budget_input_screen.dart:4:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\budget_input_screen.dart:5:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\budget_input_screen.dart:6:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\budget_input_screen.dart:6:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\budget_input_screen.dart:7:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\budget_input_screen.dart:8:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\budget_input_screen.dart:8:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\budget_input_screen.dart:9:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\budget_input_screen.dart:10:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\budget_input_screen.dart:10:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\budget_input_screen.dart:11:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\budget_input_screen.dart:11:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meal_detail_screen.dart:3:8 - always_use_package_imports
+warning - Unused import: '../../../../config/theme/app_colors.dart'. Try removing the import directive - lib\features\meals\presentation\screens\meal_detail_screen.dart:3:8 - unused_import
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meal_detail_screen.dart:4:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meal_detail_screen.dart:5:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\meal_detail_screen.dart:6:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meal_detail_screen.dart:6:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meal_detail_screen.dart:7:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\meal_detail_screen.dart:8:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meal_detail_screen.dart:8:8 - always_use_package_imports
+   info - Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' - lib\features\meals\presentation\screens\meal_detail_screen.dart:19:5 - prefer_const_declarations
+   info - Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' - lib\features\meals\presentation\screens\meal_detail_screen.dart:20:5 - prefer_const_declarations
+   info - Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const' - lib\features\meals\presentation\screens\meal_detail_screen.dart:21:5 - prefer_const_declarations
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\meals\presentation\screens\meal_detail_screen.dart:55:25 - prefer_const_constructors
+warning - Dead code. Try removing the code, or fixing the code before it so that it can be reached - lib\features\meals\presentation\screens\meal_detail_screen.dart:85:95 - dead_code
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\meals\presentation\screens\meal_detail_screen.dart:95:27 - prefer_const_constructors
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meal_planner_screen.dart:3:8 - always_use_package_imports
+warning - Unused import: '../../../../config/theme/app_colors.dart'. Try removing the import directive - lib\features\meals\presentation\screens\meal_planner_screen.dart:3:8 - unused_import
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meal_planner_screen.dart:4:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meal_planner_screen.dart:5:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\meal_planner_screen.dart:6:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meal_planner_screen.dart:6:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meal_planner_screen.dart:7:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\meal_planner_screen.dart:8:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meal_planner_screen.dart:8:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meal_planner_screen.dart:9:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meal_planner_screen.dart:10:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meal_planner_screen.dart:11:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\meal_planner_screen.dart:12:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meal_planner_screen.dart:12:8 - always_use_package_imports
+warning - Unused import: '../../../../shared/widgets/feedback/shimmer_loading.dart'. Try removing the import directive - lib\features\meals\presentation\screens\meal_planner_screen.dart:12:8 - unused_import
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\meal_planner_screen.dart:13:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meal_planner_screen.dart:13:8 - always_use_package_imports
+warning - Unused import: '../../../../shared/widgets/feedback/empty_state.dart'. Try removing the import directive - lib\features\meals\presentation\screens\meal_planner_screen.dart:13:8 - unused_import
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\meals\presentation\screens\meal_planner_screen.dart:58:19 - prefer_const_constructors
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal - lib\features\meals\presentation\screens\meal_planner_screen.dart:59:31 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\meals\presentation\screens\meal_planner_screen.dart:62:23 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\meals\presentation\screens\meal_planner_screen.dart:161:18 - prefer_const_constructors
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal - lib\features\meals\presentation\screens\meal_planner_screen.dart:186:17 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\meals\presentation\screens\meal_planner_screen.dart:187:9 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\meals\presentation\screens\meal_planner_screen.dart:189:9 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\meals\presentation\screens\meal_planner_screen.dart:191:9 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\meals\presentation\screens\meal_planner_screen.dart:237:68 - deprecated_member_use
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\meals_screen.dart:3:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meals_screen.dart:4:8 - always_use_package_imports
+warning - Unused import: '../../../../config/theme/app_colors.dart'. Try removing the import directive - lib\features\meals\presentation\screens\meals_screen.dart:4:8 - unused_import
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meals_screen.dart:5:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\meals_screen.dart:6:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meals_screen.dart:6:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\meals_screen.dart:7:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meals_screen.dart:7:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meals_screen.dart:8:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\meals_screen.dart:9:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meals_screen.dart:9:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meals_screen.dart:10:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\meals_screen.dart:11:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meals_screen.dart:11:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\meals_screen.dart:12:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meals_screen.dart:12:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\meals_screen.dart:13:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meals_screen.dart:13:8 - always_use_package_imports
+warning - Unused import: '../../../../config/router/route_names.dart'. Try removing the import directive - lib\features\meals\presentation\screens\meals_screen.dart:13:8 - unused_import
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meals_screen.dart:14:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\meals_screen.dart:15:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\meals_screen.dart:15:8 - always_use_package_imports
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\meals\presentation\screens\meals_screen.dart:69:64 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\meals\presentation\screens\meals_screen.dart:156:50 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\meals\presentation\screens\meals_screen.dart:195:25 - prefer_const_constructors
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\offers_screen.dart:3:8 - always_use_package_imports
+warning - Unused import: '../../../../config/theme/app_colors.dart'. Try removing the import directive - lib\features\meals\presentation\screens\offers_screen.dart:3:8 - unused_import
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\offers_screen.dart:4:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\offers_screen.dart:5:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\offers_screen.dart:5:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\offers_screen.dart:6:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\offers_screen.dart:7:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\offers_screen.dart:7:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\offers_screen.dart:8:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\meals\presentation\screens\offers_screen.dart:9:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\offers_screen.dart:9:8 - always_use_package_imports
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\features\meals\presentation\screens\offers_screen.dart:10:8 - always_use_package_imports
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\meals\presentation\screens\offers_screen.dart:56:60 - deprecated_member_use
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\profile\presentation\screens\edit_profile_screen.dart:5:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\profile\presentation\screens\edit_profile_screen.dart:10:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\profile\presentation\screens\edit_profile_screen.dart:11:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\profile\presentation\screens\edit_profile_screen.dart:12:1 - directives_ordering
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\edit_profile_screen.dart:104:18 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\edit_profile_screen.dart:125:38 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\edit_profile_screen.dart:142:30 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\edit_profile_screen.dart:147:15 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\edit_profile_screen.dart:156:15 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\edit_profile_screen.dart:164:15 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\edit_profile_screen.dart:171:15 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\edit_profile_screen.dart:181:15 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\edit_profile_screen.dart:191:15 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\edit_profile_screen.dart:207:15 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\edit_profile_screen.dart:215:15 - prefer_const_constructors
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\profile\presentation\screens\profile_screen.dart:4:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\profile\presentation\screens\profile_screen.dart:6:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\profile\presentation\screens\profile_screen.dart:7:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\profile\presentation\screens\profile_screen.dart:9:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\profile\presentation\screens\profile_screen.dart:12:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\profile\presentation\screens\profile_screen.dart:14:1 - directives_ordering
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\profile_screen.dart:30:18 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\profile_screen.dart:42:19 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\profile_screen.dart:49:19 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\profile\presentation\screens\profile_screen.dart:53:60 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\profile_screen.dart:56:19 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\profile_screen.dart:58:30 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\profile_screen.dart:74:13 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\profile_screen.dart:77:13 - prefer_const_constructors
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal - lib\features\profile\presentation\screens\profile_screen.dart:78:25 - prefer_const_literals_to_create_immutables
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\profile_screen.dart:79:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\profile_screen.dart:80:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\profile_screen.dart:86:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\profile_screen.dart:87:17 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\profile_screen.dart:88:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\profile_screen.dart:97:13 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\profile\presentation\screens\profile_screen.dart:104:76 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\profile_screen.dart:146:13 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\profile_screen.dart:159:13 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\profile\presentation\screens\profile_screen.dart:170:80 - deprecated_member_use
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\profile\presentation\screens\settings_screen.dart:2:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\features\profile\presentation\screens\settings_screen.dart:5:1 - directives_ordering
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:27:16 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:28:18 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:32:20 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:55:18 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:58:11 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:59:11 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\profile\presentation\screens\settings_screen.dart:64:74 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:67:24 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:72:19 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:92:11 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:95:11 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:96:11 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\profile\presentation\screens\settings_screen.dart:101:74 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:106:26 - prefer_const_constructors
+   info - 'activeColor' is deprecated and shouldn't be used. Use activeThumbColor instead. This feature was deprecated after v3.31.0-2.0.pre. Try replacing the use of the deprecated member with the replacement - lib\features\profile\presentation\screens\settings_screen.dart:109:19 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:112:26 - prefer_const_constructors
+   info - 'activeColor' is deprecated and shouldn't be used. Use activeThumbColor instead. This feature was deprecated after v3.31.0-2.0.pre. Try replacing the use of the deprecated member with the replacement - lib\features\profile\presentation\screens\settings_screen.dart:115:19 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:118:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:119:29 - prefer_const_constructors
+   info - 'activeColor' is deprecated and shouldn't be used. Use activeThumbColor instead. This feature was deprecated after v3.31.0-2.0.pre. Try replacing the use of the deprecated member with the replacement - lib\features\profile\presentation\screens\settings_screen.dart:122:19 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:125:26 - prefer_const_constructors
+   info - 'activeColor' is deprecated and shouldn't be used. Use activeThumbColor instead. This feature was deprecated after v3.31.0-2.0.pre. Try replacing the use of the deprecated member with the replacement - lib\features\profile\presentation\screens\settings_screen.dart:128:19 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:134:11 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:137:11 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:138:11 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\profile\presentation\screens\settings_screen.dart:143:74 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:148:28 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:149:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:150:29 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:154:28 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:155:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:156:29 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:160:28 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:161:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:165:28 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:166:26 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:173:11 - prefer_const_constructors
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:184:11 - prefer_const_constructors
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\profile\presentation\screens\settings_screen.dart:191:54 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation - lib\features\profile\presentation\screens\settings_screen.dart:195:11 - prefer_const_constructors
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\main.dart:3:1 - directives_ordering
+   info - Use 'package:' imports for files in the 'lib' directory. Try converting the URI to a 'package:' URI - lib\main.dart:5:8 - always_use_package_imports
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\services\firebase\fcm_service.dart:2:1 - directives_ordering
+   info - Local variables should be final. Try making the variable final - lib\services\firebase\fcm_service.dart:17:5 - prefer_final_locals
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\avatars\user_avatar.dart:2:1 - directives_ordering
+warning - Unused import: 'package:christone/core/extensions/string_extensions.dart'. Try removing the import directive - lib\shared\widgets\avatars\user_avatar.dart:3:8 - unused_import
+   info - Local variables should be final. Try making the variable final - lib\shared\widgets\avatars\user_avatar.dart:24:5 - prefer_final_locals
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\badges\status_badge.dart:2:1 - directives_ordering
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\shared\widgets\badges\status_badge.dart:65:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\shared\widgets\badges\status_badge.dart:71:41 - deprecated_member_use
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\buttons\icon_action_button.dart:2:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\buttons\primary_button.dart:3:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\buttons\primary_button.dart:4:1 - directives_ordering
+   info - Local variables should be final. Try making the variable final - lib\shared\widgets\buttons\primary_button.dart:25:5 - prefer_final_locals
+   info - Local variables should be final. Try making the variable final - lib\shared\widgets\buttons\primary_button.dart:51:5 - prefer_final_locals
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\buttons\secondary_button.dart:3:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\buttons\secondary_button.dart:4:1 - directives_ordering
+   info - Local variables should be final. Try making the variable final - lib\shared\widgets\buttons\secondary_button.dart:25:5 - prefer_final_locals
+   info - Local variables should be final. Try making the variable final - lib\shared\widgets\buttons\secondary_button.dart:51:5 - prefer_final_locals
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\cards\gradient_card.dart:2:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\cards\gradient_card.dart:3:1 - directives_ordering
+warning - The value of the local variable 'customColors' isn't used. Try removing the variable or using it - lib\shared\widgets\cards\gradient_card.dart:25:11 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\shared\widgets\cards\gradient_card.dart:40:52 - deprecated_member_use
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\cards\info_card.dart:2:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\cards\info_card.dart:3:1 - directives_ordering
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\shared\widgets\cards\info_card.dart:48:47 - deprecated_member_use
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\cards\stat_card.dart:2:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\cards\stat_card.dart:3:1 - directives_ordering
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\shared\widgets\cards\stat_card.dart:32:58 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\shared\widgets\charts\category_pie_chart.dart:92:57 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\shared\widgets\charts\spending_line_chart.dart:33:23 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\shared\widgets\charts\spending_line_chart.dart:33:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\shared\widgets\charts\spending_line_chart.dart:43:55 - deprecated_member_use
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\feedback\app_snackbar.dart:2:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\feedback\empty_state.dart:2:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\feedback\loading_overlay.dart:3:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\feedback\shimmer_loading.dart:3:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\inputs\app_dropdown.dart:2:1 - directives_ordering
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre. Try replacing the use of the deprecated member with the replacement - lib\shared\widgets\inputs\app_dropdown.dart:36:11 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\shared\widgets\inputs\app_dropdown.dart:44:63 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\shared\widgets\inputs\app_dropdown.dart:45:63 - deprecated_member_use
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\inputs\app_text_field.dart:3:1 - directives_ordering
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\shared\widgets\inputs\app_text_field.dart:89:63 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\shared\widgets\inputs\app_text_field.dart:90:63 - deprecated_member_use
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\inputs\budget_slider.dart:2:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\layout\app_scaffold.dart:2:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\modals\transaction_modal.dart:3:1 - directives_ordering
+warning - Unused import: 'package:christone/config/theme/app_colors.dart'. Try removing the import directive - lib\shared\widgets\modals\transaction_modal.dart:3:8 - unused_import
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\modals\transaction_modal.dart:5:1 - directives_ordering
+warning - Unused import: 'package:christone/features/dashboard/presentation/providers/firebase_providers.dart'. Try removing the import directive - lib\shared\widgets\modals\transaction_modal.dart:9:8 - unused_import
+   info - Sort directive sections alphabetically. Try sorting the directives - lib\shared\widgets\modals\transaction_modal.dart:10:1 - directives_ordering
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\shared\widgets\modals\transaction_modal.dart:118:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\shared\widgets\modals\transaction_modal.dart:234:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\shared\widgets\modals\transaction_modal.dart:235:49 - deprecated_member_use
+   info - Sort directive sections alphabetically. Try sorting the directives - test\widget_test.dart:11:1 - directives_ordering
+   info - Sort directive sections alphabetically. Try sorting the directives - test\widget_test.dart:13:1 - directives_ordering
+warning - Unused import: 'package:christone/main.dart'. Try removing the import directive - test\widget_test.dart:13:8 - unused_import
+
+flutter : 573 issues found. (ran in 5.9s)
+At line:1 char:1
++ flutter analyze 2>&1 | Out-File -FilePath "d:\Christ\Project\MainProj ...
++ ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (573 issues found. (ran in 5.9s):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

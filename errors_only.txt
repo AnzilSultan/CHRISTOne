@@ -1,0 +1,6 @@
+﻿
+   info - Don't invoke 'print' in production code. Try using a logging framework - fix_errors.dart:6:5 - avoid_print
+   info - Local variables should be final. Try making the variable final - fix_errors.dart:14:7 - prefer_final_locals
+   info - Don't invoke 'print' in production code. Try using a logging framework - fix_errors.dart:56:3 - avoid_print
+
+

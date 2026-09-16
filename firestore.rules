@@ -1,0 +1,189 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ═══════════════════════════════════════════
+    // Helper Functions
+    // ═══════════════════════════════════════════
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidString(field) {
+      return field is string && field.size() > 0;
+    }
+
+    function isValidTimestamp(field) {
+      return field is timestamp;
+    }
+
+    // ═══════════════════════════════════════════
+    // Users Collection
+    // ═══════════════════════════════════════════
+
+    match /users/{userId} {
+      // Users can read their own profile
+      allow read: if isOwner(userId);
+
+      // Users can create their own profile on signup
+      allow create: if isOwner(userId)
+        && isValidString(request.resource.data.email)
+        && isValidString(request.resource.data.displayName);
+
+      // Users can update their own profile
+      allow update: if isOwner(userId)
+        && request.resource.data.email == resource.data.email; // email is immutable
+
+      // Users can delete their own account
+      allow delete: if isOwner(userId);
+    }
+
+    // ═══════════════════════════════════════════
+    // Meals Collection (read-only for authenticated users)
+    // ═══════════════════════════════════════════
+
+    match /meals/{mealId} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Admin-only via Firebase Console or Cloud Functions
+    }
+
+    // ═══════════════════════════════════════════
+    // Meal Plans (per-user subcollection)
+    // ═══════════════════════════════════════════
+
+    match /users/{userId}/mealPlans/{planId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // ═══════════════════════════════════════════
+    // Projects Collection
+    // ═══════════════════════════════════════════
+
+    match /projects/{projectId} {
+      // All authenticated users can view projects
+      allow read: if isAuthenticated();
+
+      // Only the creator can create/update/delete
+      allow create: if isAuthenticated()
+        && request.resource.data.creatorId == request.auth.uid;
+
+      allow update: if isAuthenticated()
+        && resource.data.creatorId == request.auth.uid;
+
+      allow delete: if isAuthenticated()
+        && resource.data.creatorId == request.auth.uid;
+    }
+
+    // ═══════════════════════════════════════════
+    // Events Collection
+    // ═══════════════════════════════════════════
+
+    match /events/{eventId} {
+      allow read: if isAuthenticated();
+      // Allow updating participant count on registration
+      allow update: if isAuthenticated()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['currentParticipants']);
+      allow create, delete: if false;
+
+      // Event registrations subcollection
+      match /registrations/{userId} {
+        allow read: if isAuthenticated();
+        allow create, delete: if isOwner(userId);
+        allow update: if false;
+      }
+    }
+
+    // ═══════════════════════════════════════════
+    // Applications (per-user subcollection)
+    // ═══════════════════════════════════════════
+
+    match /users/{userId}/applications/{applicationId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && isValidString(request.resource.data.projectId)
+        && isValidString(request.resource.data.message);
+      allow update: if false; // Only project owner via Cloud Functions
+      allow delete: if isOwner(userId);
+    }
+
+    // Top-level applications collection
+    match /applications/{applicationId} {
+      allow read: if isAuthenticated() && (
+        resource == null ||
+        resource.data.applicantId == request.auth.uid ||
+        resource.data.creatorId == request.auth.uid
+      );
+      allow create: if isAuthenticated() && request.resource.data.applicantId == request.auth.uid;
+      allow update: if isAuthenticated() && (
+        resource.data.applicantId == request.auth.uid ||
+        resource.data.creatorId == request.auth.uid
+      );
+      allow delete: if isAuthenticated() && resource.data.applicantId == request.auth.uid;
+    }
+
+    // Top-level meal plans collection
+    match /meal_plans/{planId} {
+      allow read, write: if isAuthenticated() && (
+        resource == null || resource.data.userId == request.auth.uid || request.resource.data.userId == request.auth.uid
+      );
+    }
+
+    // ═══════════════════════════════════════════
+    // Transactions (per-user subcollection)
+    // ═══════════════════════════════════════════
+
+    match /users/{userId}/transactions/{transactionId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // ═══════════════════════════════════════════
+    // Budgets (per-user subcollection)
+    // ═══════════════════════════════════════════
+
+    match /users/{userId}/budgets/{budgetId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // ═══════════════════════════════════════════
+    // Savings Goals (per-user subcollection - supports both camelCase and snake_case)
+    // ═══════════════════════════════════════════
+
+    match /users/{userId}/savingsGoals/{goalId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    match /users/{userId}/savings_goals/{goalId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // ═══════════════════════════════════════════
+    // Notifications (per-user subcollection)
+    // ═══════════════════════════════════════════
+
+    match /users/{userId}/notifications/{notificationId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // ═══════════════════════════════════════════
+    // Community Lunch (per-user subcollection)
+    // ═══════════════════════════════════════════
+
+    match /users/{userId}/communityLunch/{passId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // ═══════════════════════════════════════════
+    // Deny everything else
+    // ═══════════════════════════════════════════
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
