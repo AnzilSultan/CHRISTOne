@@ -25,16 +25,12 @@ class AppSnackbar {
   }
 
   static void showSuccess(BuildContext context, String message) {
-    // We use a green shade or tertiary color depending on theme, defaulting to standard green success
-    final bgColor = context.colorScheme.tertiary;
-    final fgColor = context.colorScheme.onTertiary;
-    
     _showSnackBar(
       context,
       message,
       icon: Icons.check_circle_outline,
-      backgroundColor: bgColor,
-      textColor: fgColor,
+      backgroundColor: context.appColors.success,
+      textColor: Colors.white,
     );
   }
 

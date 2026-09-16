@@ -1,265 +1,156 @@
+import 'dart:developer' as developer;
+
+import 'package:christone/core/constants/firestore_paths.dart';
+import 'package:christone/core/errors/failures.dart';
+import 'package:christone/features/dashboard/data/models/savings_goal_model.dart';
+import 'package:christone/features/dashboard/data/models/transaction_model.dart';
+import 'package:christone/features/dashboard/domain/entities/savings_goal.dart';
+import 'package:christone/features/dashboard/domain/entities/transaction.dart';
+import 'package:christone/features/dashboard/domain/repositories/dashboard_repository_interface.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' hide Transaction;
 import 'package:dartz/dartz.dart';
-import '../../../../core/errors/failures.dart';
-import '../../../../core/constants/firestore_paths.dart';
-import '../../domain/repositories/dashboard_repository_interface.dart';
-import '../../domain/entities/transaction.dart' as entity;
-import '../../domain/entities/budget.dart';
-import '../../domain/entities/savings_goal.dart';
-import '../models/transaction_model.dart';
-import '../models/budget_model.dart';
-import '../models/savings_goal_model.dart';
-import 'package:christone/core/extensions/date_extensions.dart';
 
 class DashboardRepository implements IDashboardRepository {
   final FirebaseFirestore _firestore;
 
   DashboardRepository(this._firestore);
 
+  CollectionReference<Map<String, dynamic>> _transactions(String uid) =>
+      _firestore.collection(FirestorePaths.userTransactions(uid));
+
+  CollectionReference<Map<String, dynamic>> _savingsGoals(String uid) =>
+      _firestore.collection(FirestorePaths.userSavingsGoals(uid));
+
   @override
-  Stream<List<entity.Transaction>> watchTransactions(
-    String userId, {
-    DateTime? startDate,
-    DateTime? endDate,
-    entity.TransactionType? type,
-    String? category,
-  }) {
-    Query query = _firestore
-        .collection(FirestorePaths.users)
-        .doc(userId)
-        .collection('transactions')
-        .orderBy('date', descending: true);
-
-    if (startDate != null) {
-      query = query.where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate));
-    }
-    if (endDate != null) {
-      query = query.where('date', isLessThanOrEqualTo: Timestamp.fromDate(endDate));
-    }
-    if (type != null) {
-      query = query.where('type', isEqualTo: type.name);
-    }
-    if (category != null) {
-      query = query.where('category', isEqualTo: category);
-    }
-
-    return query.snapshots().map((snapshot) {
-      return snapshot.docs.map((doc) => TransactionModel.fromFirestore(doc)).toList();
+  Stream<List<Transaction>> watchTransactions(String userId) {
+    return _transactions(userId)
+        .orderBy('date', descending: true)
+        .snapshots()
+        .map((snapshot) {
+      final result = <Transaction>[];
+      for (final doc in snapshot.docs) {
+        try {
+          result.add(TransactionModel.fromFirestore(doc));
+        } on FormatException catch (e) {
+          developer.log('Skipping malformed transaction', error: e, name: 'christone');
+        }
+      }
+      return result;
     });
   }
 
   @override
-  Future<Either<Failure, entity.Transaction>> addTransaction(entity.Transaction transaction) async {
+  Future<Either<Failure, Transaction>> addTransaction(Transaction transaction) async {
     try {
-      final txCollection = _firestore
-          .collection(FirestorePaths.users)
-          .doc(transaction.userId)
-          .collection('transactions');
+      if (transaction.amount <= 0) {
+        return const Left(ValidationFailure('Amount must be greater than zero.'));
+      }
+      if (transaction.title.trim().isEmpty) {
+        return const Left(ValidationFailure('Please give the transaction a title.'));
+      }
 
-      final docRef = transaction.id.isEmpty ? txCollection.doc() : txCollection.doc(transaction.id);
-      final generatedId = docRef.id;
+      final collection = _transactions(transaction.userId);
+      final refId = transaction.sourceRefId;
+      final isDerived = transaction.source != TransactionSource.manual && refId != null;
 
-      final model = TransactionModel(
-        id: generatedId,
-        userId: transaction.userId,
-        title: transaction.title,
-        description: transaction.description,
-        amount: transaction.amount,
-        type: transaction.type,
-        category: transaction.category,
-        date: transaction.date,
-        note: transaction.note,
-        createdAt: transaction.createdAt,
-      );
+      final DocumentReference<Map<String, dynamic>> docRef = isDerived
+          ? collection.doc(TransactionModel.deterministicId(transaction.source, refId))
+          : (transaction.id.isEmpty ? collection.doc() : collection.doc(transaction.id));
 
-      await docRef.set(model.toFirestore());
-      return Right(transaction.copyWith(id: generatedId));
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
+      final model = TransactionModel.fromEntity(transaction.copyWith(id: docRef.id));
+
+      if (isDerived) {
+        // Create-only semantics: a second attempt for the same source record
+        // must not produce a duplicate.
+        await _firestore.runTransaction((txn) async {
+          final existing = await txn.get(docRef);
+          if (existing.exists) {
+            throw const ConflictFailure('This income has already been recorded.');
+          }
+          txn.set(docRef, model.toFirestore(isCreate: true));
+        });
+      } else {
+        await docRef.set(model.toFirestore(isCreate: true));
+      }
+      return Right(model);
+    } catch (e, st) {
+      return Left(mapErrorToFailure(e, st, 'addTransaction'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, Transaction>> updateTransaction(Transaction transaction) async {
+    try {
+      if (transaction.id.isEmpty) {
+        return const Left(ValidationFailure('Cannot update a transaction without an id.'));
+      }
+      if (transaction.amount <= 0) {
+        return const Left(ValidationFailure('Amount must be greater than zero.'));
+      }
+      final model = TransactionModel.fromEntity(transaction);
+      await _transactions(transaction.userId)
+          .doc(transaction.id)
+          .set(model.toFirestore(isCreate: false), SetOptions(merge: true));
+      return Right(model);
+    } catch (e, st) {
+      return Left(mapErrorToFailure(e, st, 'updateTransaction'));
     }
   }
 
   @override
   Future<Either<Failure, void>> deleteTransaction(String userId, String transactionId) async {
     try {
-      await _firestore
-          .collection(FirestorePaths.users)
-          .doc(userId)
-          .collection('transactions')
-          .doc(transactionId)
-          .delete();
+      await _transactions(userId).doc(transactionId).delete();
       return const Right(null);
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
-    }
-  }
-
-  @override
-  Future<Either<Failure, Budget>> getCurrentBudget(String userId) async {
-    try {
-      final now = DateTime.now();
-      final monthYear = now.monthYear;
-      
-      final querySnapshot = await _firestore
-          .collection(FirestorePaths.users)
-          .doc(userId)
-          .collection('budgets')
-          .where('monthYear', isEqualTo: monthYear)
-          .limit(1)
-          .get();
-
-      if (querySnapshot.docs.isNotEmpty) {
-        return Right(BudgetModel.fromFirestore(querySnapshot.docs.first));
-      } else {
-        // Return a default budget if none exists
-        final defaultBudget = Budget(
-          id: _firestore.collection('budgets').doc().id,
-          userId: userId,
-          totalBudget: 15000, // defaultMonthlyBudget
-          categoryBudgets: {},
-          monthYear: monthYear,
-          createdAt: DateTime.now(),
-        );
-        return Right(defaultBudget);
-      }
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
-    }
-  }
-
-  @override
-  Future<Either<Failure, Budget>> saveBudget(Budget budget) async {
-    try {
-      final model = BudgetModel(
-        id: budget.id,
-        userId: budget.userId,
-        totalBudget: budget.totalBudget,
-        categoryBudgets: budget.categoryBudgets,
-        monthYear: budget.monthYear,
-        createdAt: budget.createdAt,
-      );
-
-      await _firestore
-          .collection(FirestorePaths.users)
-          .doc(budget.userId)
-          .collection('budgets')
-          .doc(budget.id)
-          .set(model.toFirestore());
-
-      return Right(budget);
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
+    } catch (e, st) {
+      return Left(mapErrorToFailure(e, st, 'deleteTransaction'));
     }
   }
 
   @override
   Stream<List<SavingsGoal>> watchSavingsGoals(String userId) {
-    return _firestore
-        .collection(FirestorePaths.users)
-        .doc(userId)
-        .collection('savings_goals')
+    return _savingsGoals(userId)
         .orderBy('createdAt', descending: true)
         .snapshots()
-        .map((snapshot) {
-      return snapshot.docs.map((doc) => SavingsGoalModel.fromFirestore(doc)).toList();
-    });
+        .map((snapshot) =>
+            snapshot.docs.map(SavingsGoalModel.fromFirestore).toList(growable: false));
   }
 
   @override
   Future<Either<Failure, SavingsGoal>> addSavingsGoal(SavingsGoal goal) async {
     try {
-      final model = SavingsGoalModel(
-        id: goal.id,
-        userId: goal.userId,
-        title: goal.title,
-        description: goal.description,
-        targetAmount: goal.targetAmount,
-        currentAmount: goal.currentAmount,
-        targetDate: goal.targetDate,
-        createdAt: goal.createdAt,
-      );
-
-      await _firestore
-          .collection(FirestorePaths.users)
-          .doc(goal.userId)
-          .collection('savings_goals')
-          .doc(goal.id)
-          .set(model.toFirestore());
-
-      return Right(goal);
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
+      if (goal.targetAmount <= 0) {
+        return const Left(ValidationFailure('Target amount must be greater than zero.'));
+      }
+      final docRef =
+          goal.id.isEmpty ? _savingsGoals(goal.userId).doc() : _savingsGoals(goal.userId).doc(goal.id);
+      final saved = goal.copyWith(id: docRef.id);
+      await docRef.set(SavingsGoalModel.fromEntity(saved).toFirestore(isCreate: true));
+      return Right(saved);
+    } catch (e, st) {
+      return Left(mapErrorToFailure(e, st, 'addSavingsGoal'));
     }
   }
 
   @override
   Future<Either<Failure, SavingsGoal>> updateSavingsGoal(SavingsGoal goal) async {
     try {
-      final model = SavingsGoalModel(
-        id: goal.id,
-        userId: goal.userId,
-        title: goal.title,
-        description: goal.description,
-        targetAmount: goal.targetAmount,
-        currentAmount: goal.currentAmount,
-        targetDate: goal.targetDate,
-        createdAt: goal.createdAt,
-      );
-
-      await _firestore
-          .collection(FirestorePaths.users)
-          .doc(goal.userId)
-          .collection('savings_goals')
+      await _savingsGoals(goal.userId)
           .doc(goal.id)
-          .update(model.toFirestore());
-
+          .set(SavingsGoalModel.fromEntity(goal).toFirestore(isCreate: false), SetOptions(merge: true));
       return Right(goal);
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
+    } catch (e, st) {
+      return Left(mapErrorToFailure(e, st, 'updateSavingsGoal'));
     }
   }
 
   @override
   Future<Either<Failure, void>> deleteSavingsGoal(String userId, String goalId) async {
     try {
-      await _firestore
-          .collection(FirestorePaths.users)
-          .doc(userId)
-          .collection('savings_goals')
-          .doc(goalId)
-          .delete();
+      await _savingsGoals(userId).doc(goalId).delete();
       return const Right(null);
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
-    }
-  }
-
-  @override
-  Future<Either<Failure, Map<String, double>>> getSpendingByCategory(
-      String userId, DateTime startDate, DateTime endDate) async {
-    try {
-      final querySnapshot = await _firestore
-          .collection(FirestorePaths.users)
-          .doc(userId)
-          .collection('transactions')
-          .where('type', isEqualTo: entity.TransactionType.expense.name)
-          .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-          .where('date', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
-          .get();
-
-      final Map<String, double> categoryTotals = {};
-      
-      for (var doc in querySnapshot.docs) {
-        final data = doc.data();
-        final category = data['category'] as String;
-        final amount = (data['amount'] as num).toDouble();
-        
-        categoryTotals[category] = (categoryTotals[category] ?? 0) + amount;
-      }
-
-      return Right(categoryTotals);
-    } catch (e) {
-      return Left(ServerFailure(e.toString()));
+    } catch (e, st) {
+      return Left(mapErrorToFailure(e, st, 'deleteSavingsGoal'));
     }
   }
 }

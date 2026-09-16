@@ -1,52 +1,52 @@
 import 'package:christone/features/auth/domain/entities/app_user.dart';
 
 enum AuthStatus {
+  /// Firebase has not reported the session yet (cold start).
   initial,
-  loading,
   authenticated,
   unauthenticated,
-  error,
 }
 
+/// Auth session + live profile. `errorMessage` is transient feedback for the
+/// last auth action; it never affects [status], so a failed action can never
+/// log a signed-in user out.
 class AuthState {
   final AuthStatus status;
   final AppUser? user;
+  final bool isBusy;
   final String? errorMessage;
 
   const AuthState({
     this.status = AuthStatus.initial,
     this.user,
+    this.isBusy = false,
     this.errorMessage,
   });
 
   const AuthState.initial() : this();
 
-  const AuthState.loading()
-      : this(status: AuthStatus.loading);
-
-  const AuthState.authenticated(AppUser user)
-      : this(status: AuthStatus.authenticated, user: user);
-
-  const AuthState.unauthenticated()
-      : this(status: AuthStatus.unauthenticated);
-
-  const AuthState.error(String message)
-      : this(status: AuthStatus.error, errorMessage: message);
-
-  bool get isLoading => status == AuthStatus.loading;
-  bool get isAuthenticated => status == AuthStatus.authenticated;
+  bool get isInitial => status == AuthStatus.initial;
+  bool get isAuthenticated => status == AuthStatus.authenticated && user != null;
   bool get isUnauthenticated => status == AuthStatus.unauthenticated;
-  bool get hasError => status == AuthStatus.error;
+  bool get needsOnboarding => isAuthenticated && !user!.isOnboarded;
+  bool get hasError => errorMessage != null;
+
+  /// Kept for existing call sites that only care about "an action is running".
+  bool get isLoading => isBusy;
 
   AuthState copyWith({
     AuthStatus? status,
     AppUser? user,
+    bool clearUser = false,
+    bool? isBusy,
     String? errorMessage,
+    bool clearError = false,
   }) {
     return AuthState(
       status: status ?? this.status,
-      user: user ?? this.user,
-      errorMessage: errorMessage ?? this.errorMessage,
+      user: clearUser ? null : (user ?? this.user),
+      isBusy: isBusy ?? this.isBusy,
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
 
@@ -54,14 +54,15 @@ class AuthState {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is AuthState &&
-          runtimeType == other.runtimeType &&
-          status == other.status &&
-          user == other.user &&
-          errorMessage == other.errorMessage;
+          other.status == status &&
+          other.user == user &&
+          other.isBusy == isBusy &&
+          other.errorMessage == errorMessage;
 
   @override
-  int get hashCode => Object.hash(status, user, errorMessage);
+  int get hashCode => Object.hash(status, user, isBusy, errorMessage);
 
   @override
-  String toString() => 'AuthState(status: $status, user: ${user?.uid}, error: $errorMessage)';
+  String toString() =>
+      'AuthState(status: $status, user: ${user?.uid}, busy: $isBusy, error: $errorMessage)';
 }

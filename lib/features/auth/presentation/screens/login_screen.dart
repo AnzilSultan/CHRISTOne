@@ -1,18 +1,18 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:christone/config/theme/app_spacing.dart';
 import 'package:christone/config/theme/app_animations.dart';
+import 'package:christone/config/theme/app_spacing.dart';
 import 'package:christone/core/extensions/context_extensions.dart';
 import 'package:christone/core/utils/validators.dart';
-import 'package:christone/shared/widgets/buttons/primary_button.dart';
-import 'package:christone/shared/widgets/inputs/app_text_field.dart';
-import 'package:christone/shared/widgets/feedback/app_snackbar.dart';
 import 'package:christone/features/auth/presentation/providers/auth_provider.dart';
 import 'package:christone/features/auth/presentation/providers/auth_state.dart';
 import 'package:christone/features/auth/presentation/widgets/auth_header.dart';
 import 'package:christone/features/auth/presentation/widgets/social_login_button.dart';
+import 'package:christone/shared/widgets/buttons/primary_button.dart';
+import 'package:christone/shared/widgets/feedback/app_snackbar.dart';
+import 'package:christone/shared/widgets/inputs/app_text_field.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -48,31 +48,39 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     ref.read(authProvider.notifier).signInWithGoogle();
   }
 
-  void _showForgotPasswordDialog() {
-    final resetEmailController = TextEditingController();
-    showDialog(
+  Future<void> _showForgotPasswordDialog() async {
+    final resetEmailController =
+        TextEditingController(text: _emailController.text.trim());
+    final dialogFormKey = GlobalKey<FormState>();
+
+    final email = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Reset Password'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Enter your email address and we\'ll send you a link to reset your password.',
-              style: context.textTheme.bodyMedium?.copyWith(
-                color: context.colorScheme.onSurfaceVariant,
+        title: const Text('Reset password'),
+        content: Form(
+          key: dialogFormKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Enter your email address and we will send you a link to reset your password.',
+                style: context.textTheme.bodyMedium?.copyWith(
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: resetEmailController,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                hintText: 'your.email@christuniversity.in',
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: resetEmailController,
+                keyboardType: TextInputType.emailAddress,
+                autofocus: true,
+                validator: Validators.email,
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  hintText: 'you@christuniversity.in',
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -81,22 +89,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
           FilledButton(
             onPressed: () {
-              if (resetEmailController.text.isNotEmpty) {
-                ref.read(authProvider.notifier).sendPasswordResetEmail(
-                      resetEmailController.text,
-                    );
-                Navigator.pop(dialogContext);
-                AppSnackbar.showSuccess(
-                  context,
-                  'Password reset email sent. Check your inbox.',
-                );
+              if (dialogFormKey.currentState?.validate() ?? false) {
+                Navigator.pop(dialogContext, resetEmailController.text.trim());
               }
             },
-            child: const Text('Send Link'),
+            child: const Text('Send link'),
           ),
         ],
       ),
     );
+    resetEmailController.dispose();
+    if (email == null || !mounted) return;
+
+    final failure = await ref.read(authProvider.notifier).sendPasswordResetEmail(email);
+    if (!mounted) return;
+    if (failure == null) {
+      AppSnackbar.showSuccess(context, 'Password reset email sent to $email.');
+    } else {
+      AppSnackbar.showError(context, failure.message);
+    }
   }
 
   @override
@@ -104,19 +115,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final authState = ref.watch(authProvider);
 
     ref.listen<AuthState>(authProvider, (prev, next) {
-      if (next.hasError && next.errorMessage != null) {
+      if (next.errorMessage != null && next.errorMessage != prev?.errorMessage) {
         AppSnackbar.showError(context, next.errorMessage!);
         ref.read(authProvider.notifier).clearError();
       }
-      if (next.isAuthenticated) {
-        context.go('/home');
-      }
+      // Navigation after sign-in is handled by the router redirect.
     });
 
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
           padding: AppSpacing.screenPadding,
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Form(
             key: _formKey,
             child: Column(
@@ -128,11 +138,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   subtitle: 'Sign in to your CHRISTOne account',
                 ),
                 const SizedBox(height: AppSpacing.xxxl),
-
-                // Email field
                 AppTextField(
                   label: 'Email',
-                  hint: 'your.email@christuniversity.in',
+                  hint: 'you@christuniversity.in',
                   controller: _emailController,
                   validator: Validators.email,
                   keyboardType: TextInputType.emailAddress,
@@ -141,8 +149,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   autofillHints: const [AutofillHints.email],
                 ),
                 const SizedBox(height: AppSpacing.lg),
-
-                // Password field
                 AppTextField(
                   label: 'Password',
                   hint: 'Enter your password',
@@ -151,6 +157,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   obscureText: _obscurePassword,
                   prefixIcon: Icons.lock_outline_rounded,
                   suffixIcon: IconButton(
+                    tooltip: _obscurePassword ? 'Show password' : 'Hide password',
                     icon: Icon(
                       _obscurePassword
                           ? Icons.visibility_outlined
@@ -161,33 +168,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   textInputAction: TextInputAction.done,
                   autofillHints: const [AutofillHints.password],
+                  onFieldSubmitted: (_) => _onSignIn(),
                 ),
                 const SizedBox(height: AppSpacing.sm),
-
-                // Forgot password
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: _showForgotPasswordDialog,
-                    child: Text(
-                      'Forgot password?',
-                      style: context.textTheme.labelLarge?.copyWith(
-                        color: context.colorScheme.primary,
-                      ),
-                    ),
+                    onPressed: authState.isBusy ? null : _showForgotPasswordDialog,
+                    child: const Text('Forgot password?'),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
-
-                // Sign In button
-                PrimaryButton(text: 'Sign In',
-                  onPressed: authState.isLoading ? null : _onSignIn,
-                  isLoading: authState.isLoading,
+                PrimaryButton(
+                  text: 'Sign In',
+                  onPressed: authState.isBusy ? null : _onSignIn,
+                  isLoading: authState.isBusy,
                   icon: Icons.login_rounded,
                 ),
                 const SizedBox(height: AppSpacing.xxl),
-
-                // Divider
                 Row(
                   children: [
                     Expanded(child: Divider(color: context.colorScheme.outlineVariant)),
@@ -204,41 +202,36 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xxl),
-
-                // Google sign in
                 SocialLoginButton(
                   provider: SocialProvider.google,
-                  onPressed: authState.isLoading ? null : _onGoogleSignIn,
+                  onPressed: authState.isBusy ? null : _onGoogleSignIn,
                 ),
                 const SizedBox(height: AppSpacing.xxxl),
-
-                // Sign up link
                 Center(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  child: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        'Don\'t have an account? ',
+                        "Don't have an account? ",
                         style: context.textTheme.bodyMedium?.copyWith(
                           color: context.colorScheme.onSurfaceVariant,
                         ),
                       ),
-                      GestureDetector(
-                        onTap: () => context.go('/signup'),
-                        child: Text(
-                          'Sign up',
-                          style: context.textTheme.bodyMedium?.copyWith(
-                            color: context.colorScheme.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
+                      TextButton(
+                        onPressed: () => context.go('/signup'),
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(0, 32),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
+                        child: const Text('Sign up'),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xxl),
               ]
-                  .animate(interval: const Duration(milliseconds: 50))
+                  .animate(interval: const Duration(milliseconds: 40))
                   .fadeIn(duration: AppAnimations.normal)
                   .slideY(
                     begin: 0.05,

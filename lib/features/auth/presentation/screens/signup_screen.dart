@@ -1,18 +1,18 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:christone/config/theme/app_spacing.dart';
 import 'package:christone/config/theme/app_animations.dart';
+import 'package:christone/config/theme/app_spacing.dart';
 import 'package:christone/core/extensions/context_extensions.dart';
 import 'package:christone/core/utils/validators.dart';
-import 'package:christone/shared/widgets/buttons/primary_button.dart';
-import 'package:christone/shared/widgets/inputs/app_text_field.dart';
-import 'package:christone/shared/widgets/feedback/app_snackbar.dart';
 import 'package:christone/features/auth/presentation/providers/auth_provider.dart';
 import 'package:christone/features/auth/presentation/providers/auth_state.dart';
 import 'package:christone/features/auth/presentation/widgets/auth_header.dart';
 import 'package:christone/features/auth/presentation/widgets/social_login_button.dart';
+import 'package:christone/shared/widgets/buttons/primary_button.dart';
+import 'package:christone/shared/widgets/feedback/app_snackbar.dart';
+import 'package:christone/shared/widgets/inputs/app_text_field.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key});
@@ -43,8 +43,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     if (_formKey.currentState?.validate() ?? false) {
       context.unfocus();
       ref.read(authProvider.notifier).signUpWithEmail(
-            displayName: _nameController.text,
-            email: _emailController.text,
+            displayName: _nameController.text.trim(),
+            email: _emailController.text.trim(),
             password: _passwordController.text,
           );
     }
@@ -59,12 +59,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     final authState = ref.watch(authProvider);
 
     ref.listen<AuthState>(authProvider, (prev, next) {
-      if (next.hasError && next.errorMessage != null) {
+      if (next.errorMessage != null && next.errorMessage != prev?.errorMessage) {
         AppSnackbar.showError(context, next.errorMessage!);
         ref.read(authProvider.notifier).clearError();
-      }
-      if (next.isAuthenticated) {
-        context.go('/home');
       }
     });
 
@@ -72,6 +69,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: AppSpacing.screenPadding,
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Form(
             key: _formKey,
             child: Column(
@@ -83,24 +81,21 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   subtitle: 'Start your financial wellness journey',
                 ),
                 const SizedBox(height: AppSpacing.xxxl),
-
-                // Full Name field
                 AppTextField(
                   label: 'Full Name',
-                  hint: 'John Doe',
+                  hint: 'Your full name',
                   controller: _nameController,
                   validator: Validators.name,
                   keyboardType: TextInputType.name,
                   prefixIcon: Icons.person_outline_rounded,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.name],
+                  textCapitalization: TextCapitalization.words,
                 ),
                 const SizedBox(height: AppSpacing.lg),
-
-                // Email field
                 AppTextField(
                   label: 'Email',
-                  hint: 'your.email@christuniversity.in',
+                  hint: 'you@christuniversity.in',
                   controller: _emailController,
                   validator: Validators.email,
                   keyboardType: TextInputType.emailAddress,
@@ -109,16 +104,15 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   autofillHints: const [AutofillHints.email],
                 ),
                 const SizedBox(height: AppSpacing.lg),
-
-                // Password field
                 AppTextField(
                   label: 'Password',
-                  hint: 'Create a password',
+                  hint: 'Create a password (min 6 characters)',
                   controller: _passwordController,
                   validator: Validators.password,
                   obscureText: _obscurePassword,
                   prefixIcon: Icons.lock_outline_rounded,
                   suffixIcon: IconButton(
+                    tooltip: _obscurePassword ? 'Show password' : 'Hide password',
                     icon: Icon(
                       _obscurePassword
                           ? Icons.visibility_outlined
@@ -131,8 +125,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   autofillHints: const [AutofillHints.newPassword],
                 ),
                 const SizedBox(height: AppSpacing.lg),
-
-                // Confirm Password field
                 AppTextField(
                   label: 'Confirm Password',
                   hint: 'Repeat your password',
@@ -149,27 +141,27 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   obscureText: _obscureConfirmPassword,
                   prefixIcon: Icons.lock_outline_rounded,
                   suffixIcon: IconButton(
+                    tooltip: _obscureConfirmPassword ? 'Show password' : 'Hide password',
                     icon: Icon(
                       _obscureConfirmPassword
                           ? Icons.visibility_outlined
                           : Icons.visibility_off_outlined,
                       color: context.colorScheme.onSurfaceVariant,
                     ),
-                    onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+                    onPressed: () =>
+                        setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
                   ),
                   textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _onSignUp(),
                 ),
                 const SizedBox(height: AppSpacing.xxl),
-
-                // Sign Up button
-                PrimaryButton(text: 'Create Account',
-                  onPressed: authState.isLoading ? null : _onSignUp,
-                  isLoading: authState.isLoading,
+                PrimaryButton(
+                  text: 'Create Account',
+                  onPressed: authState.isBusy ? null : _onSignUp,
+                  isLoading: authState.isBusy,
                   icon: Icons.person_add_rounded,
                 ),
                 const SizedBox(height: AppSpacing.xxl),
-
-                // Divider
                 Row(
                   children: [
                     Expanded(child: Divider(color: context.colorScheme.outlineVariant)),
@@ -186,18 +178,14 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xxl),
-
-                // Google sign in
                 SocialLoginButton(
                   provider: SocialProvider.google,
-                  onPressed: authState.isLoading ? null : _onGoogleSignIn,
+                  onPressed: authState.isBusy ? null : _onGoogleSignIn,
                 ),
                 const SizedBox(height: AppSpacing.xxxl),
-
-                // Sign in link
                 Center(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  child: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         'Already have an account? ',
@@ -205,22 +193,21 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                           color: context.colorScheme.onSurfaceVariant,
                         ),
                       ),
-                      GestureDetector(
-                        onTap: () => context.go('/login'),
-                        child: Text(
-                          'Sign in',
-                          style: context.textTheme.bodyMedium?.copyWith(
-                            color: context.colorScheme.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
+                      TextButton(
+                        onPressed: () => context.go('/login'),
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(0, 32),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
+                        child: const Text('Sign in'),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xxl),
               ]
-                  .animate(interval: const Duration(milliseconds: 50))
+                  .animate(interval: const Duration(milliseconds: 40))
                   .fadeIn(duration: AppAnimations.normal)
                   .slideY(
                     begin: 0.05,

@@ -43,3 +43,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Seed tooling
+scripts/serviceAccountKey.json
+scripts/node_modules/
+scripts/package-lock.json

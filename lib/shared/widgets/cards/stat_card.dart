@@ -25,7 +25,7 @@ class StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final effectiveColor = color ?? context.colorScheme.primary;
     final isPositiveTrend = (trend ?? 0) >= 0;
-    final trendColor = isPositiveTrend ? Colors.green : Colors.red;
+    final trendColor = isPositiveTrend ? context.appColors.income : context.appColors.expense;
 
     return Card(
       elevation: 0,

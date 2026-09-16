@@ -1,0 +1,14 @@
+{
+  "name": "christone-scripts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Firestore seed scripts for CHRISTOne",
+  "scripts": {
+    "seed": "node seed_firestore.js",
+    "seed:cli": "node seed_with_firebase_cli.js",
+    "seed:dry-run": "node seed_with_firebase_cli.js --dry-run"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

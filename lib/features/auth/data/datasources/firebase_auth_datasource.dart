@@ -1,41 +1,88 @@
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:google_sign_in/google_sign_in.dart';
+import 'dart:async';
+
+import 'package:christone/core/constants/app_constants.dart';
 import 'package:christone/core/constants/firestore_paths.dart';
 import 'package:christone/core/errors/exceptions.dart';
 import 'package:christone/features/auth/data/models/user_model.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
+/// Raw Firebase Auth + users/{uid} operations.
+///
+/// The auth state stream follows Firebase Auth and, for a signed-in account,
+/// switches to a live snapshot listener on users/{uid}, so profile edits,
+/// onboarding completion and budget changes propagate instantly.
 class FirebaseAuthDatasource {
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
-  final GoogleSignIn _googleSignIn;
+  GoogleSignIn? _googleSignIn;
 
   FirebaseAuthDatasource({
     FirebaseAuth? auth,
     FirebaseFirestore? firestore,
     GoogleSignIn? googleSignIn,
-  })
-      : _auth = auth ?? FirebaseAuth.instance,
+  })  : _auth = auth ?? FirebaseAuth.instance,
         _firestore = firestore ?? FirebaseFirestore.instance,
-        _googleSignIn = googleSignIn ?? GoogleSignIn();
+        _googleSignIn = googleSignIn;
 
-  /// Stream of Firebase auth state mapped to UserModel
+  GoogleSignIn get _google => _googleSignIn ??= GoogleSignIn(
+        clientId: kIsWeb ? AppConstants.googleWebClientId : null,
+        scopes: const ['email'],
+      );
+
+  DocumentReference<Map<String, dynamic>> _userRef(String uid) =>
+      _firestore.doc(FirestorePaths.userDoc(uid));
+
+  /// Emits null when signed out, a [UserModel] whose `profileExists` is false
+  /// when signed in without a profile document, and the live profile
+  /// otherwise.
   Stream<UserModel?> get authStateChanges {
-    return _auth.authStateChanges().asyncMap((firebaseUser) async {
-      if (firebaseUser == null) return null;
-      return _getUserModel(firebaseUser.uid);
-    });
+    late final StreamController<UserModel?> controller;
+    StreamSubscription<User?>? authSub;
+    StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? docSub;
+
+    void stopDocListener() {
+      docSub?.cancel();
+      docSub = null;
+    }
+
+    controller = StreamController<UserModel?>.broadcast(
+      onListen: () {
+        authSub = _auth.authStateChanges().listen(
+          (firebaseUser) {
+            stopDocListener();
+            if (firebaseUser == null) {
+              controller.add(null);
+              return;
+            }
+            docSub = _userRef(firebaseUser.uid).snapshots().listen(
+              (snapshot) {
+                if (!snapshot.exists) {
+                  controller.add(UserModel.fromFirebaseUser(firebaseUser));
+                } else {
+                  controller.add(UserModel.fromFirestore(snapshot));
+                }
+              },
+              onError: controller.addError,
+            );
+          },
+          onError: controller.addError,
+        );
+      },
+      onCancel: () {
+        authSub?.cancel();
+        authSub = null;
+        stopDocListener();
+      },
+    );
+    return controller.stream;
   }
 
-  /// Get current user model
-  Future<UserModel?> get currentUser async {
-    final firebaseUser = _auth.currentUser;
-    if (firebaseUser == null) return null;
-    return _getUserModel(firebaseUser.uid);
-  }
+  String? get currentUid => _auth.currentUser?.uid;
 
-  /// Sign in with email/password
-  Future<UserModel> signInWithEmail({
+  Future<void> signInWithEmail({
     required String email,
     required String password,
   }) async {
@@ -44,116 +91,107 @@ class FirebaseAuthDatasource {
         email: email.trim(),
         password: password,
       );
-      final user = credential.user!;
-
-      // Update last login
-      await _firestore.doc(FirestorePaths.userDoc(user.uid)).update({
-        'lastLoginAt': FieldValue.serverTimestamp(),
-      });
-
-      return (await _getUserModel(user.uid))!;
+      final user = credential.user;
+      if (user != null) {
+        // merge keeps this working even if the profile document is missing.
+        await _userRef(user.uid).set(
+          {'lastLoginAt': FieldValue.serverTimestamp()},
+          SetOptions(merge: true),
+        );
+      }
     } on FirebaseAuthException catch (e) {
       throw AuthException(message: e.message ?? 'Sign in failed', code: e.code);
-    } catch (e) {
-      throw AuthException(message: e.toString());
     }
   }
 
-  /// Create new account
-  Future<UserModel> signUpWithEmail({
+  Future<void> signUpWithEmail({
     required String email,
     required String password,
     required String displayName,
   }) async {
+    final User user;
     try {
       final credential = await _auth.createUserWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
-      final user = credential.user!;
-
-      await user.updateDisplayName(displayName.trim());
-
-      final now = DateTime.now();
-      final userModel = UserModel(
-        uid: user.uid,
-        email: email.trim(),
-        displayName: displayName.trim(),
-        createdAt: now,
-        lastLoginAt: now,
-      );
-
-      // Create user document in Firestore
-      await _firestore
-          .doc(FirestorePaths.userDoc(user.uid))
-          .set(userModel.toFirestore());
-
-      return userModel;
+      user = credential.user!;
     } on FirebaseAuthException catch (e) {
       throw AuthException(message: e.message ?? 'Sign up failed', code: e.code);
-    } catch (e) {
-      throw AuthException(message: e.toString());
     }
+
+    final name = displayName.trim();
+    try {
+      await user.updateDisplayName(name);
+    } catch (_) {
+      // Non-fatal: Firestore is the source of truth for the display name.
+    }
+
+    // If this write fails the account still exists; the auth stream then
+    // reports a user without a profile and onboarding creates it with merge.
+    await _userRef(user.uid).set(
+      UserModel.createMap(email: email.trim(), displayName: name),
+      SetOptions(merge: true),
+    );
   }
 
-  /// Google Sign In
-  Future<UserModel> signInWithGoogle() async {
+  Future<void> signInWithGoogle() async {
+    final UserCredential credential;
     try {
-      final googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) {
-        throw const AuthException(message: 'Google sign-in was cancelled');
-      }
-
-      final googleAuth = await googleUser.authentication;
-      final credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
-      );
-
-      final userCredential = await _auth.signInWithCredential(credential);
-      final user = userCredential.user!;
-
-      // Check if user doc exists
-      final docRef = _firestore.doc(FirestorePaths.userDoc(user.uid));
-      final doc = await docRef.get();
-
-      if (!doc.exists) {
-        final now = DateTime.now();
-        final userModel = UserModel(
-          uid: user.uid,
-          email: user.email ?? '',
-          displayName: user.displayName ?? '',
-          photoUrl: user.photoURL,
-          createdAt: now,
-          lastLoginAt: now,
-        );
-        await docRef.set(userModel.toFirestore());
-        return userModel;
+      if (kIsWeb) {
+        final provider = GoogleAuthProvider()..addScope('email');
+        credential = await _auth.signInWithPopup(provider);
       } else {
-        await docRef.update({'lastLoginAt': FieldValue.serverTimestamp()});
-        return (await _getUserModel(user.uid))!;
+        final googleUser = await _google.signIn();
+        if (googleUser == null) {
+          throw const AuthException(message: 'Sign-in was cancelled', code: 'cancelled');
+        }
+        final googleAuth = await googleUser.authentication;
+        credential = await _auth.signInWithCredential(
+          GoogleAuthProvider.credential(
+            accessToken: googleAuth.accessToken,
+            idToken: googleAuth.idToken,
+          ),
+        );
       }
     } on FirebaseAuthException catch (e) {
       throw AuthException(message: e.message ?? 'Google sign-in failed', code: e.code);
-    } catch (e) {
-      if (e is AuthException) rethrow;
-      throw AuthException(message: e.toString());
+    }
+
+    final user = credential.user!;
+    final ref = _userRef(user.uid);
+    final snapshot = await ref.get();
+    if (!snapshot.exists) {
+      final email = user.email ?? '';
+      final fallbackName = email.contains('@') ? email.split('@').first : 'Student';
+      await ref.set(
+        UserModel.createMap(
+          email: email,
+          displayName: (user.displayName ?? '').trim().isNotEmpty
+              ? user.displayName!.trim()
+              : fallbackName,
+          photoUrl: user.photoURL,
+        ),
+      );
+    } else {
+      await ref.set(
+        {'lastLoginAt': FieldValue.serverTimestamp()},
+        SetOptions(merge: true),
+      );
     }
   }
 
-  /// Sign out
   Future<void> signOut() async {
-    try {
-      await Future.wait([
-        _auth.signOut(),
-        _googleSignIn.signOut(),
-      ]);
-    } catch (e) {
-      throw AuthException(message: 'Sign out failed: ${e.toString()}');
+    await _auth.signOut();
+    if (!kIsWeb) {
+      try {
+        await _google.signOut();
+      } catch (_) {
+        // Best effort; the Firebase session is already closed.
+      }
     }
   }
 
-  /// Password reset
   Future<void> sendPasswordResetEmail(String email) async {
     try {
       await _auth.sendPasswordResetEmail(email: email.trim());
@@ -162,38 +200,49 @@ class FirebaseAuthDatasource {
     }
   }
 
-  /// Update profile
-  Future<UserModel> updateProfile(UserModel userModel) async {
-    try {
-      await _firestore
-          .doc(FirestorePaths.userDoc(userModel.uid))
-          .update(userModel.toFirestore());
-      return (await _getUserModel(userModel.uid))!;
-    } catch (e) {
-      throw AuthException(message: 'Profile update failed: ${e.toString()}');
+  /// Field-level profile update. Only the provided keys change.
+  Future<void> updateProfile(String uid, Map<String, dynamic> fields) async {
+    await _userRef(uid).set(
+      {...fields, 'updatedAt': FieldValue.serverTimestamp()},
+      SetOptions(merge: true),
+    );
+    final name = fields['displayName'];
+    final current = _auth.currentUser;
+    if (name is String && name.trim().isNotEmpty && current?.uid == uid) {
+      try {
+        await current!.updateDisplayName(name.trim());
+      } catch (_) {
+        // Firestore holds the canonical name; Auth mirror is best effort.
+      }
     }
   }
 
-  /// Delete account
-  Future<void> deleteAccount() async {
-    try {
-      final user = _auth.currentUser;
-      if (user == null) throw const AuthException(message: 'No user signed in');
-
-      // Delete Firestore doc first
-      await _firestore.doc(FirestorePaths.userDoc(user.uid)).delete();
-      // Then delete auth account
-      await user.delete();
-    } catch (e) {
-      if (e is AuthException) rethrow;
-      throw AuthException(message: 'Account deletion failed: ${e.toString()}');
+  /// Completes onboarding. Creates the profile document if it is missing so an
+  /// account whose sign-up write failed can still finish setup.
+  Future<void> completeOnboarding(String uid, Map<String, dynamic> fields) async {
+    final ref = _userRef(uid);
+    final snapshot = await ref.get();
+    final current = _auth.currentUser;
+    final data = <String, dynamic>{
+      ...fields,
+      'isOnboarded': true,
+      'onboardedAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+    if (!snapshot.exists) {
+      final email = current?.email ?? '';
+      data.addAll({
+        ...UserModel.createMap(
+          email: email,
+          displayName: (fields['displayName'] as String?)?.trim().isNotEmpty == true
+              ? (fields['displayName'] as String).trim()
+              : (current?.displayName ?? email),
+          photoUrl: current?.photoURL,
+        ),
+        ...fields,
+        'isOnboarded': true,
+      });
     }
-  }
-
-  /// Helper: Get UserModel from Firestore
-  Future<UserModel?> _getUserModel(String uid) async {
-    final doc = await _firestore.doc(FirestorePaths.userDoc(uid)).get();
-    if (!doc.exists || doc.data() == null) return null;
-    return UserModel.fromFirestore(doc);
+    await ref.set(data, SetOptions(merge: true));
   }
 }

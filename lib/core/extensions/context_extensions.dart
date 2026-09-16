@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:christone/config/theme/theme_extensions.dart';
+import 'package:flutter/material.dart';
 
 extension BuildContextExtensions on BuildContext {
   // Theme
@@ -7,6 +7,7 @@ extension BuildContextExtensions on BuildContext {
   ColorScheme get colorScheme => theme.colorScheme;
   TextTheme get textTheme => theme.textTheme;
   ChristOneColors get appColors => theme.extension<ChristOneColors>()!;
+  bool get isDarkMode => theme.brightness == Brightness.dark;
 
   // Media Query
   MediaQueryData get mediaQuery => MediaQuery.of(this);
@@ -16,8 +17,6 @@ extension BuildContextExtensions on BuildContext {
   EdgeInsets get viewPadding => mediaQuery.viewPadding;
   EdgeInsets get viewInsets => mediaQuery.viewInsets;
   double get bottomInset => viewInsets.bottom;
-  Brightness get platformBrightness => mediaQuery.platformBrightness;
-  bool get isDarkMode => platformBrightness == Brightness.dark;
 
   // Responsive breakpoints
   bool get isSmallScreen => screenWidth < 360;
@@ -27,18 +26,6 @@ extension BuildContextExtensions on BuildContext {
   // Navigation
   NavigatorState get navigator => Navigator.of(this);
   bool get canPop => Navigator.of(this).canPop();
-
-  // Snackbar
-  void showSnackBar(String message, {bool isError = false}) {
-    ScaffoldMessenger.of(this).hideCurrentSnackBar();
-    ScaffoldMessenger.of(this).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? colorScheme.error : null,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
 
   // Focus
   void unfocus() => FocusScope.of(this).unfocus();

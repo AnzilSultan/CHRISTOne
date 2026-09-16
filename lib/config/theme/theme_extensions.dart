@@ -1,6 +1,7 @@
+import 'package:christone/config/theme/app_colors.dart';
 import 'package:flutter/material.dart';
-import 'app_colors.dart';
 
+/// Semantic colours that Material's ColorScheme does not model.
 class ChristOneColors extends ThemeExtension<ChristOneColors> {
   final Color income;
   final Color expense;
@@ -34,23 +35,29 @@ class ChristOneColors extends ThemeExtension<ChristOneColors> {
       success: AppColors.success,
       chartPalette: AppColors.chartPalette,
       cardGradientStart: AppColors.primary,
-      cardGradientEnd: AppColors.primary,
+      cardGradientEnd: AppColors.primaryContainer,
     );
   }
 
   factory ChristOneColors.dark() {
     return const ChristOneColors(
-      income: AppColors.income,
-      expense: AppColors.expense,
-      savings: AppColors.savings,
-      warning: AppColors.warning,
-      info: AppColors.info,
-      success: AppColors.success,
-      chartPalette: AppColors.chartPalette,
-      cardGradientStart: AppColors.primary,
-      cardGradientEnd: AppColors.primary,
+      income: AppColors.incomeDark,
+      expense: AppColors.expenseDark,
+      savings: AppColors.savingsDark,
+      warning: AppColors.warningDark,
+      info: AppColors.infoDark,
+      success: AppColors.successDark,
+      chartPalette: AppColors.chartPaletteDark,
+      cardGradientStart: AppColors.primaryContainer,
+      cardGradientEnd: AppColors.primaryContainerDark,
     );
   }
+
+  LinearGradient get cardGradient => LinearGradient(
+        colors: [cardGradientStart, cardGradientEnd],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      );
 
   @override
   ThemeExtension<ChristOneColors> copyWith({

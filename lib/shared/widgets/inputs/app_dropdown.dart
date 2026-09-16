@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:christone/core/extensions/context_extensions.dart';
+import 'package:flutter/material.dart';
 
 class AppDropdown<T> extends StatelessWidget {
   final String label;
@@ -21,6 +21,10 @@ class AppDropdown<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Guard against a stored value that is not in the option list, which would
+    // otherwise throw inside DropdownButton.
+    final hasValue = value != null && items.any((i) => i.value == value);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -33,22 +37,18 @@ class AppDropdown<T> extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         DropdownButtonFormField<T>(
-          initialValue: value,
+          key: ValueKey<T?>(hasValue ? value : null),
+          initialValue: hasValue ? value : null,
           items: items,
           onChanged: onChanged,
           validator: validator,
-          decoration: InputDecoration(
-            hintText: hint,
-            filled: true,
-            fillColor: onChanged != null
-                ? context.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3)
-                : context.colorScheme.surfaceContainerHighest.withValues(alpha: 0.1),
-          ),
+          isExpanded: true,
+          decoration: InputDecoration(hintText: hint),
           icon: Icon(
             Icons.expand_more,
             color: context.colorScheme.onSurfaceVariant,
           ),
-          dropdownColor: context.colorScheme.surface,
+          dropdownColor: context.colorScheme.surfaceContainerLow,
           style: context.textTheme.bodyLarge?.copyWith(
             color: context.colorScheme.onSurface,
           ),

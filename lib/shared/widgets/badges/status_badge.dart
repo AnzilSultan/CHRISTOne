@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:christone/config/theme/app_radius.dart';
+import 'package:christone/core/extensions/context_extensions.dart';
+import 'package:flutter/material.dart';
 
 enum BadgeStatus {
   pending,
@@ -8,7 +9,8 @@ enum BadgeStatus {
   completed,
   open,
   closed,
-  inProgress
+  inProgress,
+  info,
 }
 
 class StatusBadge extends StatelessWidget {
@@ -23,32 +25,31 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorPair = _getStatusColors(theme, status);
-    final iconData = _getStatusIcon(status);
+    final color = _colorFor(context, status);
+    final iconData = _iconFor(status);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: colorPair.backgroundColor,
+        color: color.withValues(alpha: context.isDarkMode ? 0.22 : 0.12),
         borderRadius: BorderRadius.circular(AppRadius.full),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (iconData != null) ...[
-            Icon(
-              iconData,
-              size: 14,
-              color: colorPair.textColor,
-            ),
+            Icon(iconData, size: 14, color: color),
             const SizedBox(width: 4),
           ],
-          Text(
-            label,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: colorPair.textColor,
-              fontWeight: FontWeight.bold,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.textTheme.labelSmall?.copyWith(
+                color: color,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],
@@ -56,43 +57,38 @@ class StatusBadge extends StatelessWidget {
     );
   }
 
-  ({Color backgroundColor, Color textColor}) _getStatusColors(ThemeData theme, BadgeStatus status) {
+  Color _colorFor(BuildContext context, BadgeStatus status) {
     switch (status) {
       case BadgeStatus.pending:
       case BadgeStatus.inProgress:
+        return context.appColors.warning;
       case BadgeStatus.open:
-        return (
-          backgroundColor: Colors.orange.withValues(alpha: 0.1),
-          textColor: Colors.orange.shade800,
-        );
       case BadgeStatus.accepted:
       case BadgeStatus.completed:
-        return (
-          backgroundColor: Colors.green.withValues(alpha: 0.1),
-          textColor: Colors.green.shade800,
-        );
+        return context.appColors.success;
       case BadgeStatus.rejected:
       case BadgeStatus.closed:
-        return (
-          backgroundColor: theme.colorScheme.errorContainer,
-          textColor: theme.colorScheme.onErrorContainer,
-        );
+        return context.colorScheme.error;
+      case BadgeStatus.info:
+        return context.appColors.info;
     }
   }
 
-  IconData? _getStatusIcon(BadgeStatus status) {
+  IconData? _iconFor(BadgeStatus status) {
     switch (status) {
       case BadgeStatus.pending:
       case BadgeStatus.inProgress:
-        return Icons.hourglass_bottom;
+        return Icons.hourglass_bottom_rounded;
       case BadgeStatus.accepted:
       case BadgeStatus.completed:
-        return Icons.check_circle;
+        return Icons.check_circle_rounded;
       case BadgeStatus.rejected:
       case BadgeStatus.closed:
-        return Icons.cancel;
+        return Icons.cancel_rounded;
       case BadgeStatus.open:
-        return Icons.radio_button_unchecked;
+        return Icons.radio_button_unchecked_rounded;
+      case BadgeStatus.info:
+        return Icons.info_outline_rounded;
     }
   }
 }

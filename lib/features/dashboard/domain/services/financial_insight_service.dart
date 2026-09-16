@@ -1,112 +1,145 @@
-import '../entities/transaction.dart';
-import '../entities/budget.dart';
+import 'package:christone/core/extensions/num_extensions.dart';
+import 'package:christone/features/dashboard/domain/entities/transaction.dart';
+import 'package:christone/features/dashboard/domain/services/financial_calculator.dart';
+
+enum InsightTone { positive, warning, info }
 
 class FinancialInsight {
   final String title;
   final String message;
-  final String type; // 'positive', 'warning', 'info'
+  final InsightTone tone;
 
   const FinancialInsight({
     required this.title,
     required this.message,
-    required this.type,
+    required this.tone,
   });
+
+  /// Kept for older call sites that compare on a string.
+  String get type => tone.name;
 }
 
+/// Rule-based, data-driven recommendations. Every sentence is derived from the
+/// caller's real transactions and budget; nothing here is invented.
 class FinancialInsightService {
   static List<FinancialInsight> generateInsights({
     required List<Transaction> transactions,
-    required Budget? budget,
+    required double? monthlyBudget,
     required double totalIncome,
     required double totalExpense,
+    double? weeklyMealBudget,
+    DateTime? now,
   }) {
-    final List<FinancialInsight> insights = [];
+    final insights = <FinancialInsight>[];
 
     if (transactions.isEmpty) {
-      insights.add(
-        const FinancialInsight(
-          title: 'Start Tracking',
-          message: 'Record your daily campus expenses and income to unlock personalized financial insights.',
-          type: 'info',
-        ),
-      );
+      insights.add(const FinancialInsight(
+        title: 'Start tracking',
+        message:
+            'Record your daily campus expenses and income to unlock personalised insights.',
+        tone: InsightTone.info,
+      ));
       return insights;
     }
 
-    // 1. Savings & Cash Flow Insight
+    // 1. Savings and cash flow
     if (totalIncome > 0) {
       final savings = totalIncome - totalExpense;
       final savingsRate = (savings / totalIncome) * 100;
-
       if (savingsRate >= 20) {
-        insights.add(
-          FinancialInsight(
-            title: 'Strong Savings Rate',
-            message: 'You have retained ${savingsRate.toStringAsFixed(1)}% of your income this period (₹${savings.toStringAsFixed(0)} saved). Excellent financial discipline!',
-            type: 'positive',
-          ),
-        );
+        insights.add(FinancialInsight(
+          title: 'Strong savings rate',
+          message:
+              'You kept ${savingsRate.toStringAsFixed(0)}% of your income this period (${savings.asCurrency} saved). Excellent discipline.',
+          tone: InsightTone.positive,
+        ));
       } else if (savingsRate > 0) {
-        insights.add(
-          FinancialInsight(
-            title: 'Modest Savings',
-            message: 'You are saving ${savingsRate.toStringAsFixed(1)}% of your income. Aim to keep non-essential leisure expenses below 15% to boost savings.',
-            type: 'info',
-          ),
-        );
+        insights.add(FinancialInsight(
+          title: 'Modest savings',
+          message:
+              'You are saving ${savingsRate.toStringAsFixed(0)}% of your income. Trimming non-essential spending could push this past 20%.',
+          tone: InsightTone.info,
+        ));
       } else {
-        insights.add(
-          FinancialInsight(
-            title: 'Spending Exceeds Income',
-            message: 'Expenses are currently outpacing your recorded income by ₹${(totalExpense - totalIncome).toStringAsFixed(0)}. Consider reviewing discretionary spending.',
-            type: 'warning',
-          ),
-        );
+        insights.add(FinancialInsight(
+          title: 'Spending exceeds income',
+          message:
+              'Expenses are ${(totalExpense - totalIncome).asCurrency} higher than your recorded income this period.',
+          tone: InsightTone.warning,
+        ));
       }
+    } else if (totalExpense > 0) {
+      insights.add(FinancialInsight(
+        title: 'No income recorded',
+        message:
+            'You have recorded ${totalExpense.asCurrency} in expenses but no income this period. Add allowances or stipends so savings can be tracked.',
+        tone: InsightTone.info,
+      ));
     }
 
-    // 2. Top Expense Category Analysis
-    final Map<String, double> catTotals = {};
-    for (final t in transactions) {
-      if (t.type == TransactionType.expense) {
-        catTotals[t.category.displayName] = (catTotals[t.category.displayName] ?? 0.0) + t.amount;
-      }
+    // 2. Top expense category
+    final byCategory = FinancialCalculator.byCategory(transactions, TransactionType.expense);
+    if (byCategory.isNotEmpty && totalExpense > 0) {
+      final top = byCategory.entries.first;
+      final share = (top.value / totalExpense) * 100;
+      insights.add(FinancialInsight(
+        title: 'Top spend: ${top.key.displayName}',
+        message:
+            '${top.key.displayName} is your largest category at ${top.value.asCurrency} (${share.toStringAsFixed(0)}% of expenses).',
+        tone: share > 50 ? InsightTone.warning : InsightTone.info,
+      ));
     }
 
-    if (catTotals.isNotEmpty && totalExpense > 0) {
-      final sorted = catTotals.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
-      final topCat = sorted.first;
-      final topPercent = (topCat.value / totalExpense) * 100;
-
-      insights.add(
-        FinancialInsight(
-          title: 'Top Expenditure: ${topCat.key}',
-          message: '${topCat.key} is your largest expense category at ₹${topCat.value.toStringAsFixed(0)} (${topPercent.toStringAsFixed(0)}% of total expenses).',
-          type: topPercent > 50 ? 'warning' : 'info',
-        ),
+    // 3. Budget benchmark (month-to-date against the monthly budget)
+    if (monthlyBudget != null && monthlyBudget > 0) {
+      final monthRange = FinancialCalculator.monthRange(now ?? DateTime.now());
+      final monthExpense = FinancialCalculator.sumOf(
+        FinancialCalculator.inRange(transactions, monthRange),
+        TransactionType.expense,
       );
+      final usage = (monthExpense / monthlyBudget) * 100;
+      if (usage > 100) {
+        insights.add(FinancialInsight(
+          title: 'Over budget',
+          message:
+              'You have spent ${monthExpense.asCurrency}, which is ${(monthExpense - monthlyBudget).asCurrency} over your ${monthlyBudget.asCurrency} monthly budget.',
+          tone: InsightTone.warning,
+        ));
+      } else if (usage >= 80) {
+        insights.add(FinancialInsight(
+          title: 'Budget alert',
+          message:
+              'You have used ${usage.toStringAsFixed(0)}% of your monthly budget (${monthExpense.asCurrency} of ${monthlyBudget.asCurrency}).',
+          tone: InsightTone.warning,
+        ));
+      } else {
+        insights.add(FinancialInsight(
+          title: 'Budget on track',
+          message:
+              '${(monthlyBudget - monthExpense).asCurrency} of your monthly budget is still available.',
+          tone: InsightTone.positive,
+        ));
+      }
     }
 
-    // 3. Budget Benchmark Analysis
-    if (budget != null && budget.totalBudget > 0) {
-      final budgetUtilization = (totalExpense / budget.totalBudget) * 100;
-
-      if (budgetUtilization > 90) {
-        insights.add(
-          FinancialInsight(
-            title: 'Budget Alert',
-            message: 'You have consumed ${budgetUtilization.toStringAsFixed(0)}% of your monthly budget (₹${totalExpense.toStringAsFixed(0)} of ₹${budget.totalBudget.toStringAsFixed(0)}).',
-            type: 'warning',
-          ),
-        );
-      } else if (budgetUtilization <= 70) {
-        insights.add(
-          FinancialInsight(
-            title: 'Budget on Track',
-            message: 'You are well within your monthly allocation with ₹${(budget.totalBudget - totalExpense).toStringAsFixed(0)} remaining buffer.',
-            type: 'positive',
-          ),
-        );
+    // 4. Food spending against the weekly meal budget
+    if (weeklyMealBudget != null && weeklyMealBudget > 0) {
+      final weekRange = FinancialCalculator.weekRange(now ?? DateTime.now());
+      final foodThisWeek = FinancialCalculator.foodSpendInRange(transactions, weekRange);
+      if (foodThisWeek > weeklyMealBudget) {
+        insights.add(FinancialInsight(
+          title: 'Meal budget exceeded',
+          message:
+              'Food spending this week is ${foodThisWeek.asCurrency}, above your ${weeklyMealBudget.asCurrency} meal budget. Check the budget-friendly combos in Meals.',
+          tone: InsightTone.warning,
+        ));
+      } else if (foodThisWeek > 0) {
+        insights.add(FinancialInsight(
+          title: 'Meals within budget',
+          message:
+              'You have spent ${foodThisWeek.asCurrency} of your ${weeklyMealBudget.asCurrency} weekly meal budget.',
+          tone: InsightTone.positive,
+        ));
       }
     }
 

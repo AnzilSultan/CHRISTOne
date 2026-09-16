@@ -1,39 +1,31 @@
-import 'package:dartz/dartz.dart';
 import 'package:christone/core/errors/failures.dart';
 import 'package:christone/features/auth/domain/entities/app_user.dart';
+import 'package:dartz/dartz.dart';
 
 abstract class AuthRepositoryInterface {
-  /// Stream of auth state changes
+  /// Live auth + profile state. Null when signed out.
   Stream<AppUser?> get authStateChanges;
 
-  /// Get current user, null if not authenticated
-  Future<AppUser?> get currentUser;
-
-  /// Sign in with email and password
-  Future<Either<Failure, AppUser>> signInWithEmail({
+  Future<Either<Failure, void>> signInWithEmail({
     required String email,
     required String password,
   });
 
-  /// Create a new account with email, password, and display name
-  Future<Either<Failure, AppUser>> signUpWithEmail({
+  Future<Either<Failure, void>> signUpWithEmail({
     required String email,
     required String password,
     required String displayName,
   });
 
-  /// Sign in with Google
-  Future<Either<Failure, AppUser>> signInWithGoogle();
+  Future<Either<Failure, void>> signInWithGoogle();
 
-  /// Sign out
   Future<Either<Failure, void>> signOut();
 
-  /// Send password reset email
   Future<Either<Failure, void>> sendPasswordResetEmail(String email);
 
-  /// Update user profile in Firestore
-  Future<Either<Failure, AppUser>> updateProfile(AppUser user);
+  /// Updates only the given profile fields on users/{uid}.
+  Future<Either<Failure, void>> updateProfile(String uid, Map<String, dynamic> fields);
 
-  /// Delete account
-  Future<Either<Failure, void>> deleteAccount();
+  /// Persists onboarding answers and marks the profile as onboarded.
+  Future<Either<Failure, void>> completeOnboarding(String uid, Map<String, dynamic> fields);
 }
