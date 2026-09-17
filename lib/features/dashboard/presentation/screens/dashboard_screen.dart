@@ -1,311 +1,251 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:fl_chart/fl_chart.dart';
-import 'package:go_router/go_router.dart';
+import 'dart:developer' as developer;
+
 import 'package:christone/config/router/route_names.dart';
-import 'package:christone/config/theme/app_animations.dart';
-import 'package:christone/config/theme/app_colors.dart';
 import 'package:christone/config/theme/app_spacing.dart';
 import 'package:christone/core/extensions/context_extensions.dart';
-import 'package:christone/core/extensions/date_extensions.dart';
-import 'package:christone/core/extensions/num_extensions.dart';
-import 'package:christone/shared/widgets/cards/gradient_card.dart';
-import 'package:christone/shared/widgets/charts/category_pie_chart.dart';
-import 'package:christone/shared/widgets/charts/spending_line_chart.dart';
+import 'package:christone/features/dashboard/domain/entities/transaction.dart';
+import 'package:christone/features/dashboard/domain/services/financial_calculator.dart';
+import 'package:christone/features/dashboard/domain/services/financial_insight_service.dart';
+import 'package:christone/features/dashboard/presentation/providers/dashboard_provider.dart';
+import 'package:christone/features/dashboard/presentation/widgets/async_section.dart';
+import 'package:christone/features/dashboard/presentation/widgets/insight_card.dart';
+import 'package:christone/features/dashboard/presentation/widgets/monthly_budget_card.dart';
+import 'package:christone/features/dashboard/presentation/widgets/period_selector.dart';
+import 'package:christone/features/dashboard/presentation/widgets/period_summary_tiles.dart';
+import 'package:christone/features/dashboard/presentation/widgets/savings_goals_summary_card.dart';
+import 'package:christone/features/dashboard/presentation/widgets/transaction_tile.dart';
+import 'package:christone/shared/widgets/charts/category_donut_chart.dart';
+import 'package:christone/shared/widgets/charts/spending_trend_chart.dart';
+import 'package:christone/shared/widgets/feedback/app_snackbar.dart';
 import 'package:christone/shared/widgets/feedback/empty_state.dart';
+import 'package:christone/shared/widgets/feedback/error_state.dart';
 import 'package:christone/shared/widgets/feedback/shimmer_loading.dart';
 import 'package:christone/shared/widgets/layout/section_header.dart';
+import 'package:christone/shared/widgets/modals/transaction_modal.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../domain/entities/transaction.dart' as entity;
-import '../providers/dashboard_provider.dart';
-import '../providers/firebase_providers.dart';
-
+/// Financial overview for the selected period. Every figure comes from the
+/// live transaction stream; the shell's centre button is the only way to add
+/// a transaction, so this screen carries no FAB of its own.
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final netBalanceAsync = ref.watch(netBalanceProvider);
-    final incomeAsync = ref.watch(totalIncomeProvider);
-    final expenseAsync = ref.watch(totalExpenseProvider);
-    final transactionsAsync = ref.watch(recentTransactionsProvider);
-    final spendingByCategoryAsync = ref.watch(spendingByCategoryProvider);
-    final dailySpendingAsync = ref.watch(dailySpendingProvider);
-    final selectedPeriod = ref.watch(selectedPeriodProvider);
+  /// Space for the docked centre button and bottom bar of the shell.
+  static const double _bottomClearance = 96;
 
-    return Scaffold(
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () async {
-            // Providers are auto-updating streams, but we can invalidate if needed
-          },
-          child: CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: AppSpacing.edgeInsetsAllNormal,
-                sliver: SliverList(
-                  delegate: SliverChildListDelegate([
-                    // Header & Balance Card
-                    _buildBalanceCard(context, netBalanceAsync, incomeAsync, expenseAsync)
-                        .animate()
-                        .fade(duration: AppAnimations.normal)
-                        .slideY(begin: 0.1, end: 0, curve: AppAnimations.entranceCurve),
-
-                    AppSpacing.gapNormal,
-
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        const Expanded(
-                          child: SectionHeader(
-                            title: 'Spending Overview',
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: _buildPeriodChips(ref, selectedPeriod),
-                        ),
-                      ],
-                    )
-                        .animate()
-                        .fade(duration: AppAnimations.normal, delay: 100.ms)
-                        .slideX(begin: 0.1, end: 0, curve: AppAnimations.entranceCurve),
-                    
-                    AppSpacing.gapSmall,
-                    
-                    SizedBox(
-                      height: 200,
-                      child: dailySpendingAsync.when(
-                        data: (dailyData) {
-                          if (dailyData.every((e) => e.value == 0)) {
-                            return const EmptyState(message: 'No recent spending', icon: Icons.show_chart);
-                          }
-                          final spots = dailyData.map((e) => FlSpot(e.key.toDouble(), e.value)).toList();
-                          return SpendingLineChart(spots: spots);
-                        },
-                        loading: () => ShimmerLoading.card(),
-                        error: (err, _) => const Center(child: Text('Failed to load chart')),
-                      ),
-                    ).animate().fade(duration: AppAnimations.normal, delay: 150.ms),
-
-                    AppSpacing.gapNormal,
-
-                    // Category Distribution
-                    const SectionHeader(
-                      title: 'By Category',
-                    ).animate().fade(duration: AppAnimations.normal, delay: 200.ms),
-                    
-                    AppSpacing.gapSmall,
-                    
-                    spendingByCategoryAsync.when(
-                      data: (data) {
-                        if (data.isEmpty) {
-                          return const EmptyState(message: 'No categorical spending', icon: Icons.pie_chart_outline);
-                        }
-                        
-                        final sections = data.entries.map((e) {
-                          // Find the color from category name if possible
-                          final cat = entity.TransactionCategory.values.firstWhere(
-                            (c) => c.displayName == e.key,
-                            orElse: () => entity.TransactionCategory.other
-                          );
-                          
-                          return PieChartSection(
-                            label: e.key,
-                            value: e.value,
-                            color: cat.categoryColor(context),
-                          );
-                        }).toList();
-                        
-                        return CategoryPieChart(sections: sections);
-                      },
-                      loading: () => const Center(child: CircularProgressIndicator()),
-                      error: (err, stack) => Center(child: Text('Error: $err')),
-                    ).animate().fade(duration: AppAnimations.normal, delay: 250.ms),
-
-                    AppSpacing.gapNormal,
-
-                    // Recent Transactions
-                    SectionHeader(
-                      title: 'Recent Transactions',
-                      actionLabel: 'See All',
-                      onAction: () => context.pushNamed(RouteNames.transactions),
-                    ).animate().fade(duration: AppAnimations.normal, delay: 300.ms),
-                    
-                    AppSpacing.gapSmall,
-                    
-                    transactionsAsync.when(
-                      data: (transactions) {
-                        if (transactions.isEmpty) {
-                          return const EmptyState(
-                            icon: Icons.receipt_long,
-                            title: 'No Transactions',
-                            message: 'Your recent transactions will appear here',
-                          );
-                        }
-                        
-                        final recent = transactions.take(5).toList();
-                        return ListView.separated(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: recent.length,
-                          separatorBuilder: (_, __) => const Divider(),
-                          itemBuilder: (context, index) {
-                            final t = recent[index];
-                            return _buildTransactionTile(context, t)
-                                .animate()
-                                .fade(duration: AppAnimations.normal, delay: (350 + (index * 50)).ms)
-                                .slideX(begin: 0.1, end: 0, curve: AppAnimations.entranceCurve);
-                          },
-                        );
-                      },
-                      loading: () => ShimmerLoading.list(count: 3),
-                      error: (err, stack) => Center(child: Text('Error: $err')),
-                    ),
-                    
-                    // Extra space for FAB and Bottom Nav
-                    const SizedBox(height: 140),
-                  ]),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => context.pushNamed(RouteNames.addTransaction),
-        child: const Icon(Icons.add),
-      ).animate().scale(delay: 500.ms, curve: AppAnimations.entranceCurve),
-    );
+  Future<void> _refresh(WidgetRef ref) async {
+    ref.invalidate(transactionsProvider);
+    ref.invalidate(savingsGoalsProvider);
+    try {
+      await ref.read(transactionsProvider.future);
+    } catch (e, st) {
+      // The section error states already show this; nothing else to surface.
+      developer.log('Dashboard refresh failed', error: e, stackTrace: st, name: 'christone');
+    }
   }
 
-  Widget _buildBalanceCard(
-    BuildContext context, 
-    AsyncValue<double> netBalance, 
-    AsyncValue<double> income, 
-    AsyncValue<double> expense
-  ) {
-    return GradientCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Total Balance',
-            style: context.textTheme.titleMedium?.copyWith(
-              color: Colors.white70,
-            ),
-          ),
-          AppSpacing.gapSmall,
-          netBalance.when(
-            data: (val) => Text(
-              val.asCurrency,
-              style: context.textTheme.headlineLarge?.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            loading: () => SizedBox(width: 150, height: 40, child: ShimmerLoading.card()),
-            error: (_, __) => const Text('Error', style: TextStyle(color: Colors.white)),
-          ),
-          AppSpacing.gapNormal,
-          Row(
-            children: [
-              Expanded(
-                child: _buildIncomeExpenseItem(
-                  context, 
-                  'Income', 
-                  income, 
-                  Icons.arrow_downward, 
-                  Colors.greenAccent,
-                ),
-              ),
-              Container(width: 1, height: 40, color: Colors.white30),
-              Expanded(
-                child: _buildIncomeExpenseItem(
-                  context, 
-                  'Expense', 
-                  expense, 
-                  Icons.arrow_upward, 
-                  Colors.redAccent,
-                ),
-              ),
-            ],
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final transactions = ref.watch(transactionsProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Dashboard'),
+        actions: [
+          IconButton(
+            tooltip: 'Analytics',
+            icon: const Icon(Icons.analytics_outlined),
+            onPressed: () => context.pushNamed(RouteNames.analytics),
           ),
         ],
       ),
+      body: SafeArea(
+        top: false,
+        child: RefreshIndicator(
+          onRefresh: () => _refresh(ref),
+          child: transactions.when(
+            skipLoadingOnReload: true,
+            skipLoadingOnRefresh: true,
+            loading: () => ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              children: [
+                ShimmerLoading.card(),
+                const SizedBox(height: AppSpacing.lg),
+                ShimmerLoading.list(count: 3),
+              ],
+            ),
+            error: (error, _) => ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              children: [
+                ErrorState(
+                  error: error,
+                  onRetry: () => ref.invalidate(transactionsProvider),
+                ),
+              ],
+            ),
+            data: (list) => list.isEmpty
+                ? const _EmptyDashboard(bottomClearance: _bottomClearance)
+                : const _DashboardBody(bottomClearance: _bottomClearance),
+          ),
+        ),
+      ),
     );
   }
+}
 
-  Widget _buildIncomeExpenseItem(
-    BuildContext context, 
-    String label, 
-    AsyncValue<double> value, 
-    IconData icon, 
-    Color color
-  ) {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: color, size: 16),
-            const SizedBox(width: 4),
-            Text(label, style: const TextStyle(color: Colors.white70)),
-          ],
+class _EmptyDashboard extends StatelessWidget {
+  final double bottomClearance;
+
+  const _EmptyDashboard({required this.bottomClearance});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, bottomClearance),
+      children: const [
+        EmptyState(
+          icon: Icons.receipt_long_outlined,
+          title: 'Your dashboard is ready',
+          message:
+              'Tap the + button below to record your first expense or income. '
+              'Once you do, your spending trends, category breakdown and insights will appear here.',
         ),
-        const SizedBox(height: 4),
-        value.when(
-          data: (val) => Text(
-            val.asCurrencyCompact,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-          ),
-          loading: () => SizedBox(width: 60, height: 20, child: ShimmerLoading.card()),
-          error: (_, __) => const Text('Error', style: TextStyle(color: Colors.white)),
-        ),
+        MonthlyBudgetCard(),
+        SizedBox(height: AppSpacing.lg),
+        SavingsGoalsSummaryCard(),
       ],
     );
   }
+}
 
-  Widget _buildPeriodChips(WidgetRef ref, String selectedPeriod) {
-    return Wrap(
-      spacing: 8.0,
-      runSpacing: 4.0,
+class _DashboardBody extends ConsumerWidget {
+  final double bottomClearance;
+
+  const _DashboardBody({required this.bottomClearance});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final period = ref.watch(dashboardPeriodProvider);
+    final periodSummary = ref.watch(periodSummaryProvider);
+
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, bottomClearance),
       children: [
-        'This Week',
-        'This Month'
-      ].map((period) {
-        final isSelected = selectedPeriod == period;
-        return FilterChip(
-          label: Text(period, style: const TextStyle(fontSize: 12)),
-          selected: isSelected,
-          onSelected: (_) => ref.read(selectedPeriodProvider.notifier).state = period,
-          visualDensity: VisualDensity.compact,
-        );
-      }).toList(),
+        const PeriodSelector(),
+        const SizedBox(height: AppSpacing.lg),
+        AsyncSection<PeriodSummary>(
+          value: periodSummary,
+          data: (summary) => PeriodSummaryTiles(summary: summary, period: period),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        const MonthlyBudgetCard(),
+        const SizedBox(height: AppSpacing.xl),
+        const SectionHeader(title: 'Spending by category'),
+        const SizedBox(height: AppSpacing.sm),
+        AsyncSection<PeriodSummary>(
+          value: periodSummary,
+          data: (summary) => Card(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: CategoryDonutChart(
+                data: summary.expenseByCategory,
+                centerLabel: 'Spent',
+                emptyMessage: 'No expenses recorded for ${period.label.toLowerCase()}.',
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        const SectionHeader(title: '7-day trend'),
+        const SizedBox(height: AppSpacing.sm),
+        AsyncSection<List<DailySpend>>(
+          value: ref.watch(dailySpendingProvider),
+          data: (daily) => Card(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
+              child: SpendingTrendChart(data: daily),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        SectionHeader(
+          title: 'Recent transactions',
+          actionLabel: 'See all',
+          onAction: () => context.pushNamed(RouteNames.transactions),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AsyncSection<List<Transaction>>(
+          value: ref.watch(recentTransactionsProvider),
+          loading: ShimmerLoading.list(count: 3),
+          data: (recent) => _RecentTransactions(transactions: recent),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        SectionHeader(
+          title: 'Insights',
+          actionLabel: 'See all',
+          onAction: () => context.pushNamed(RouteNames.analytics),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AsyncSection<List<FinancialInsight>>(
+          value: ref.watch(financialInsightsProvider),
+          data: (insights) => insights.isEmpty
+              ? const EmptyState(
+                  icon: Icons.lightbulb_outline_rounded,
+                  message: 'Insights appear once there is activity in the selected period.',
+                )
+              : Column(
+                  children: [
+                    for (final insight in insights.take(2))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: InsightCard(insight: insight),
+                      ),
+                  ],
+                ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        const SavingsGoalsSummaryCard(),
+      ],
     );
   }
+}
 
-  Widget _buildTransactionTile(BuildContext context, entity.Transaction transaction) {
-    final isIncome = transaction.type == entity.TransactionType.income;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: CircleAvatar(
-        backgroundColor: transaction.category.categoryColor(context).withValues(alpha: 0.2),
-        child: Icon(
-          transaction.category.icon,
-          color: transaction.category.categoryColor(context),
-        ),
-      ),
-      title: Text(transaction.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: Text(transaction.date.formatted),
-      trailing: Text(
-        '${isIncome ? '+' : '-'}${transaction.amount.asCurrency}',
-        style: TextStyle(
-          color: isIncome ? AppColors.success : AppColors.error,
-          fontWeight: FontWeight.bold,
-          fontSize: 16,
-        ),
+class _RecentTransactions extends StatelessWidget {
+  final List<Transaction> transactions;
+
+  const _RecentTransactions({required this.transactions});
+
+  Future<void> _edit(BuildContext context, Transaction transaction) async {
+    final saved = await showTransactionModal(context, existing: transaction);
+    if (saved && context.mounted) AppSnackbar.showSuccess(context, 'Transaction updated');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (transactions.isEmpty) {
+      return const EmptyState(
+        icon: Icons.receipt_long_outlined,
+        message: 'Tap + below to record a transaction.',
+      );
+    }
+    return Card(
+      child: Column(
+        children: [
+          for (var i = 0; i < transactions.length; i++) ...[
+            if (i > 0)
+              Divider(height: 1, indent: AppSpacing.lg, endIndent: AppSpacing.lg, color: context.colorScheme.outlineVariant),
+            TransactionTile(
+              transaction: transactions[i],
+              onTap: () => _edit(context, transactions[i]),
+            ),
+          ],
+        ],
       ),
     );
   }

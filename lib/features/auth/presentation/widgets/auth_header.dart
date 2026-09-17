@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:christone/config/theme/app_spacing.dart';
 import 'package:christone/config/theme/app_colors.dart';
+import 'package:christone/config/theme/app_spacing.dart';
 import 'package:christone/core/extensions/context_extensions.dart';
+import 'package:flutter/material.dart';
 
 class AuthHeader extends StatelessWidget {
   final String title;

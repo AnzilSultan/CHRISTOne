@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:shimmer/shimmer.dart';
 import 'package:christone/config/theme/app_radius.dart';
 import 'package:christone/config/theme/app_spacing.dart';
 import 'package:christone/core/extensions/context_extensions.dart';
+import 'package:flutter/material.dart';
+import 'package:shimmer/shimmer.dart';
 
 enum ShimmerType { card, list, detail }
 

@@ -27,6 +27,7 @@ abstract final class RouteNames {
   static const String eventDetail = 'event-detail';
   static const String applicationForm = 'application-form';
   static const String myApplications = 'my-applications';
+  static const String myRegistrations = 'my-registrations';
   static const String communityLunch = 'community-lunch';
 
   // Dashboard sub-routes

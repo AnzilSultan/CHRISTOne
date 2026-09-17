@@ -1,146 +1,140 @@
+import 'dart:developer' as developer;
+
+import 'package:christone/core/constants/firestore_paths.dart';
+import 'package:christone/core/errors/failures.dart';
+import 'package:christone/features/meals/data/models/meal_combo_model.dart';
+import 'package:christone/features/meals/data/models/meal_model.dart';
+import 'package:christone/features/meals/data/models/meal_plan_model.dart';
+import 'package:christone/features/meals/data/models/offer_model.dart';
+import 'package:christone/features/meals/data/models/vendor_model.dart';
+import 'package:christone/features/meals/domain/entities/meal.dart';
+import 'package:christone/features/meals/domain/entities/meal_combo.dart';
+import 'package:christone/features/meals/domain/entities/meal_plan.dart';
+import 'package:christone/features/meals/domain/entities/offer.dart';
+import 'package:christone/features/meals/domain/entities/vendor.dart';
+import 'package:christone/features/meals/domain/repositories/meals_repository_interface.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dartz/dartz.dart';
-import '../../../../core/errors/failures.dart';
-import '../../../../core/constants/firestore_paths.dart';
-import '../../domain/entities/meal.dart';
-import '../../domain/entities/meal_plan.dart';
-import '../../domain/repositories/meals_repository_interface.dart';
-import '../models/meal_model.dart';
-import '../models/meal_plan_model.dart';
 
 class MealsRepository implements IMealsRepository {
   final FirebaseFirestore _firestore;
 
   MealsRepository(this._firestore);
 
-  @override
-  Stream<List<Meal>> watchMeals({String? category, String? searchQuery}) {
-    Query query = _firestore.collection(FirestorePaths.meals);
-    
-    if (category != null && category.isNotEmpty && category != 'All') {
-      query = query.where('category', isEqualTo: category.toLowerCase());
-    }
-    
+  CollectionReference<Map<String, dynamic>> get _vendors => _firestore.collection(FirestorePaths.vendors);
+  CollectionReference<Map<String, dynamic>> get _meals => _firestore.collection(FirestorePaths.meals);
+  CollectionReference<Map<String, dynamic>> get _combos => _firestore.collection(FirestorePaths.combos);
+  CollectionReference<Map<String, dynamic>> get _offers => _firestore.collection(FirestorePaths.offers);
+
+  DocumentReference<Map<String, dynamic>> _planDoc(String uid, String weekKey) =>
+      _firestore.doc(FirestorePaths.mealPlanDoc(uid, weekKey));
+
+  /// Parses every document with [parse], skipping (and logging) the ones that
+  /// cannot be interpreted, and converts stream errors into [Failure]s.
+  Stream<List<T>> _watchCollection<T>(
+    Query<Map<String, dynamic>> query,
+    T Function(DocumentSnapshot<Map<String, dynamic>> doc) parse,
+    String context,
+  ) {
     return query.snapshots().map((snapshot) {
-      final meals = snapshot.docs.map((doc) => MealModel.fromFirestore(doc).toEntity()).toList();
-      
-      if (searchQuery != null && searchQuery.isNotEmpty) {
-        final queryLower = searchQuery.toLowerCase();
-        return meals.where((meal) => 
-          meal.name.toLowerCase().contains(queryLower) ||
-          meal.vendorName.toLowerCase().contains(queryLower)
-        ).toList();
+      final result = <T>[];
+      for (final doc in snapshot.docs) {
+        try {
+          result.add(parse(doc));
+        } catch (e, st) {
+          developer.log('Skipping malformed document in $context (${doc.id})',
+              error: e, stackTrace: st, name: 'christone');
+        }
       }
-      
-      return meals;
+      return result;
+    }).handleError((Object e, StackTrace st) {
+      throw mapErrorToFailure(e, st, context);
+    });
+  }
+
+  @override
+  Stream<List<Vendor>> watchVendors() {
+    return _watchCollection<Vendor>(_vendors, VendorModel.fromFirestore, 'watchVendors')
+        .map((vendors) => vendors..sort((a, b) => a.name.compareTo(b.name)));
+  }
+
+  @override
+  Stream<List<Meal>> watchMeals() {
+    return _watchCollection<Meal>(_meals, MealModel.fromFirestore, 'watchMeals')
+        .map((meals) => meals..sort((a, b) => a.name.compareTo(b.name)));
+  }
+
+  @override
+  Stream<List<MealCombo>> watchCombos() {
+    return _watchCollection<MealCombo>(_combos, MealComboModel.fromFirestore, 'watchCombos')
+        .map((combos) => combos..sort((a, b) => a.name.compareTo(b.name)));
+  }
+
+  @override
+  Stream<List<Offer>> watchActiveOffers() {
+    // Only the single-field `isActive` filter runs on the server; the date
+    // window is applied here so no composite index is required.
+    return _watchCollection<Offer>(
+      _offers.where('isActive', isEqualTo: true),
+      OfferModel.fromFirestore,
+      'watchActiveOffers',
+    ).map((offers) {
+      final now = DateTime.now();
+      return offers.where((o) => o.isValidAt(now)).toList()
+        ..sort((a, b) => a.validUntil.compareTo(b.validUntil));
     });
   }
 
   @override
   Future<Either<Failure, Meal>> getMealById(String id) async {
     try {
-      final doc = await _firestore.collection(FirestorePaths.meals).doc(id).get();
-      if (doc.exists) {
-        return Right(MealModel.fromFirestore(doc).toEntity());
-      } else {
-        return Left(ServerFailure('Meal not found'));
+      final doc = await _meals.doc(id).get();
+      if (!doc.exists) {
+        return const Left(NotFoundFailure('This meal is no longer on the menu.'));
       }
-    } catch (e) {
-      return Left(FirestoreFailure(e.toString()));
+      return Right(MealModel.fromFirestore(doc));
+    } catch (e, st) {
+      return Left(mapErrorToFailure(e, st, 'getMealById'));
     }
   }
 
   @override
-  Future<Either<Failure, List<Meal>>> getMealsByCategory(String category) async {
-    try {
-      final snapshot = await _firestore
-          .collection(FirestorePaths.meals)
-          .where('category', isEqualTo: category.toLowerCase())
-          .get();
-          
-      final meals = snapshot.docs.map((doc) => MealModel.fromFirestore(doc).toEntity()).toList();
-      return Right(meals);
-    } catch (e) {
-      return Left(FirestoreFailure(e.toString()));
-    }
-  }
-
-  @override
-  Future<Either<Failure, List<Meal>>> searchMeals(String query) async {
-    try {
-      final snapshot = await _firestore.collection(FirestorePaths.meals).get();
-      
-      final queryLower = query.toLowerCase();
-      final meals = snapshot.docs
-          .map((doc) => MealModel.fromFirestore(doc).toEntity())
-          .where((meal) => 
-            meal.name.toLowerCase().contains(queryLower) ||
-            meal.vendorName.toLowerCase().contains(queryLower)
-          ).toList();
-          
-      return Right(meals);
-    } catch (e) {
-      return Left(FirestoreFailure(e.toString()));
-    }
-  }
-
-  @override
-  Future<Either<Failure, MealPlan>> getCurrentMealPlan(String userId) async {
-    try {
-      final snapshot = await _firestore
-          .collection(FirestorePaths.mealPlans)
-          .where('userId', isEqualTo: userId)
-          .orderBy('weekStartDate', descending: true)
-          .limit(1)
-          .get();
-          
-      if (snapshot.docs.isNotEmpty) {
-        return Right(MealPlanModel.fromFirestore(snapshot.docs.first).toEntity());
-      } else {
-        return Left(ServerFailure('Meal plan not found'));
+  Stream<MealPlan?> watchMealPlan(String uid, String weekKey) {
+    return _planDoc(uid, weekKey).snapshots().map((snapshot) {
+      if (!snapshot.exists) return null;
+      try {
+        return MealPlanModel.fromFirestore(snapshot);
+      } catch (e, st) {
+        developer.log('Malformed meal plan $weekKey', error: e, stackTrace: st, name: 'christone');
+        return null;
       }
-    } catch (e) {
-      return Left(FirestoreFailure(e.toString()));
-    }
+    }).handleError((Object e, StackTrace st) {
+      throw mapErrorToFailure(e, st, 'watchMealPlan');
+    });
   }
 
   @override
   Future<Either<Failure, MealPlan>> saveMealPlan(MealPlan plan) async {
     try {
-      final model = MealPlanModel.fromEntity(plan);
-      
-      if (plan.id.isEmpty) {
-        final docRef = await _firestore.collection(FirestorePaths.mealPlans).add(model.toFirestore());
-        return Right(plan.copyWith(id: docRef.id));
-      } else {
-        await _firestore.collection(FirestorePaths.mealPlans).doc(plan.id).update(model.toFirestore());
-        return Right(plan);
+      if (plan.userId.trim().isEmpty) {
+        return const Left(ValidationFailure('Please sign in to save a meal plan.'));
       }
-    } catch (e) {
-      return Left(FirestoreFailure(e.toString()));
-    }
-  }
-
-  @override
-  Future<Either<Failure, List<Meal>>> getOffersAndDeals() async {
-    try {
-      final snapshot = await _firestore
-          .collection(FirestorePaths.meals)
-          .where('discountedPrice', isNull: false)
-          .get();
-          
-      final meals = snapshot.docs.map((doc) => MealModel.fromFirestore(doc).toEntity()).toList();
-      
-      // Sort by highest discount
-      meals.sort((a, b) {
-        final discountA = a.price - (a.discountedPrice ?? a.price);
-        final discountB = b.price - (b.discountedPrice ?? b.price);
-        return discountB.compareTo(discountA);
+      if (MealPlan.parseWeekKey(plan.weekKey) == null) {
+        return const Left(ValidationFailure('This week could not be identified.'));
+      }
+      final model = MealPlanModel.fromEntity(plan);
+      final docRef = _planDoc(plan.userId, plan.weekKey);
+      await _firestore.runTransaction((txn) async {
+        final existing = await txn.get(docRef);
+        txn.set(
+          docRef,
+          model.toFirestore(isCreate: !existing.exists),
+          SetOptions(merge: true),
+        );
       });
-      
-      return Right(meals);
-    } catch (e) {
-      return Left(FirestoreFailure(e.toString()));
+      return Right(plan);
+    } catch (e, st) {
+      return Left(mapErrorToFailure(e, st, 'saveMealPlan'));
     }
   }
 }

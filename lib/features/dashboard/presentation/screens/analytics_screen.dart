@@ -1,291 +1,471 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:christone/config/theme/app_spacing.dart';
+import 'package:christone/config/router/route_names.dart';
 import 'package:christone/config/theme/app_radius.dart';
-import 'package:christone/config/theme/app_animations.dart';
+import 'package:christone/config/theme/app_spacing.dart';
 import 'package:christone/core/constants/app_constants.dart';
 import 'package:christone/core/extensions/context_extensions.dart';
+import 'package:christone/core/extensions/date_extensions.dart';
 import 'package:christone/core/extensions/num_extensions.dart';
-import 'package:christone/shared/widgets/layout/section_header.dart';
-import 'package:christone/shared/widgets/charts/budget_bar_chart.dart';
-import 'package:christone/shared/widgets/charts/spending_line_chart.dart';
-import 'package:christone/shared/widgets/cards/info_card.dart';
+import 'package:christone/features/dashboard/domain/entities/transaction.dart';
+import 'package:christone/features/dashboard/domain/services/financial_calculator.dart';
+import 'package:christone/features/dashboard/domain/services/financial_insight_service.dart';
+import 'package:christone/features/dashboard/presentation/providers/dashboard_provider.dart';
+import 'package:christone/features/dashboard/presentation/widgets/async_section.dart';
+import 'package:christone/features/dashboard/presentation/widgets/insight_card.dart';
+import 'package:christone/features/dashboard/presentation/widgets/period_selector.dart';
 import 'package:christone/shared/widgets/cards/gradient_card.dart';
+import 'package:christone/shared/widgets/charts/budget_usage_bar.dart';
+import 'package:christone/shared/widgets/charts/income_vs_expense_bar_chart.dart';
+import 'package:christone/shared/widgets/charts/weekly_spending_bar_chart.dart';
 import 'package:christone/shared/widgets/feedback/empty_state.dart';
-import 'package:fl_chart/fl_chart.dart';
+import 'package:christone/shared/widgets/feedback/error_state.dart';
+import 'package:christone/shared/widgets/feedback/shimmer_loading.dart';
+import 'package:christone/shared/widgets/layout/section_header.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../providers/firebase_providers.dart';
-import '../providers/dashboard_provider.dart';
-
-class AnalyticsScreen extends ConsumerStatefulWidget {
+/// Deeper analysis of the same live data the Dashboard shows, filtered by the
+/// shared [dashboardPeriodProvider].
+class AnalyticsScreen extends ConsumerWidget {
   const AnalyticsScreen({super.key});
 
-  @override
-  ConsumerState<AnalyticsScreen> createState() => _AnalyticsScreenState();
-}
-
-class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
-  String _selectedPeriod = 'This Month';
+  static const double _bottomClearance = 96;
 
   @override
-  Widget build(BuildContext context) {
-    final spendingByCategoryAsync = ref.watch(spendingByCategoryProvider);
-    final budgetAsync = ref.watch(currentBudgetProvider);
-    final dailySpendingAsync = ref.watch(dailySpendingProvider);
-    final insightsAsync = ref.watch(financialInsightsProvider);
-    final semesterSummaryAsync = ref.watch(semesterSummaryProvider);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final transactions = ref.watch(transactionsProvider);
+    final period = ref.watch(dashboardPeriodProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Analytics & Insights'),
-        actions: [
-          PopupMenuButton<String>(
-            initialValue: _selectedPeriod,
-            onSelected: (value) {
-              setState(() => _selectedPeriod = value);
-              ref.read(selectedPeriodProvider.notifier).state = value;
-            },
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: 'This Week', child: Text('This Week')),
-              PopupMenuItem(value: 'This Month', child: Text('This Month')),
-              PopupMenuItem(value: 'Last 30 Days', child: Text('Last 30 Days')),
-              PopupMenuItem(value: 'This Semester', child: Text('This Semester')),
+      appBar: AppBar(title: const Text('Analytics')),
+      body: SafeArea(
+        top: false,
+        child: transactions.when(
+          skipLoadingOnReload: true,
+          skipLoadingOnRefresh: true,
+          loading: () => ListView(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            children: [ShimmerLoading.detail()],
+          ),
+          error: (error, _) => ErrorState(
+            error: error,
+            onRetry: () => ref.invalidate(transactionsProvider),
+          ),
+          data: (list) => ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              _bottomClearance,
+            ),
+            children: [
+              const PeriodSelector(),
+              const SizedBox(height: AppSpacing.lg),
+              if (list.isEmpty) ...[
+                const EmptyState(
+                  icon: Icons.insights_outlined,
+                  title: 'Nothing to analyse yet',
+                  message: 'Record a few transactions with the + button and your trends, '
+                      'category breakdown and insights will build up here.',
+                ),
+                const SizedBox(height: AppSpacing.lg),
+              ] else ...[
+                const SectionHeader(title: 'Insights'),
+                const SizedBox(height: AppSpacing.sm),
+                AsyncSection<List<FinancialInsight>>(
+                  value: ref.watch(financialInsightsProvider),
+                  data: (insights) => insights.isEmpty
+                      ? const EmptyState(
+                          icon: Icons.lightbulb_outline_rounded,
+                          message: 'No insights for this period yet.',
+                        )
+                      : Column(
+                          children: [
+                            for (final insight in insights)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                                child: InsightCard(insight: insight),
+                              ),
+                          ],
+                        ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                const SectionHeader(title: 'Income vs expense (last 6 months)'),
+                const SizedBox(height: AppSpacing.sm),
+                AsyncSection<List<MonthlyTotals>>(
+                  value: ref.watch(monthlyTotalsProvider),
+                  data: (months) => _ChartCard(child: IncomeVsExpenseBarChart(data: months)),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                const SectionHeader(title: 'Weekly spending (last 8 weeks)'),
+                const SizedBox(height: AppSpacing.sm),
+                AsyncSection<List<WeeklySpend>>(
+                  value: ref.watch(weeklySpendingProvider),
+                  data: (weeks) => _ChartCard(child: WeeklySpendingBarChart(data: weeks)),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                SectionHeader(title: 'Category breakdown (${period.label.toLowerCase()})'),
+                const SizedBox(height: AppSpacing.sm),
+                AsyncSection<PeriodSummary>(
+                  value: ref.watch(periodSummaryProvider),
+                  data: (summary) => _CategoryBreakdown(summary: summary),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                AsyncSection<SemesterSummary>(
+                  value: ref.watch(semesterSummaryProvider),
+                  data: (semester) => _SemesterCard(summary: semester),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+              ],
+              const SectionHeader(title: 'Budget vs actual (this month)'),
+              const SizedBox(height: AppSpacing.sm),
+              const _BudgetVsActual(),
             ],
           ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: AppSpacing.edgeInsetsAllNormal,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Dynamic Financial Insights (AN S2 12)
-            insightsAsync.when(
-              data: (insights) {
-                if (insights.isEmpty) return const SizedBox.shrink();
-                final topInsight = insights.first;
-                return InfoCard(
-                  title: topInsight.title,
-                  value: topInsight.message,
-                  icon: topInsight.type == 'warning'
-                      ? Icons.warning_amber_rounded
-                      : (topInsight.type == 'positive' ? Icons.check_circle_outline : Icons.lightbulb_outline),
-                  iconColor: topInsight.type == 'warning'
-                      ? Colors.orange
-                      : (topInsight.type == 'positive' ? Colors.green : Colors.blue),
-                ).animate().fade(duration: AppAnimations.normal).slideY(begin: 0.1, end: 0);
-              },
-              loading: () => const SizedBox.shrink(),
-              error: (_, __) => const SizedBox.shrink(),
-            ),
-            
-            AppSpacing.gapNormal,
-
-            // Semester-wise Financial Summary (AN S2 10)
-            semesterSummaryAsync.when(
-              data: (sem) {
-                return GradientCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            sem.semesterName,
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: Colors.white24,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: const Text('Semester Term', style: TextStyle(color: Colors.white, fontSize: 11)),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.normal),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          _buildSemStat('Income', sem.totalIncome),
-                          _buildSemStat('Expenses', sem.totalExpense),
-                          _buildSemStat('Net Savings', sem.savings, isHighlight: true),
-                        ],
-                      ),
-                    ],
-                  ),
-                );
-              },
-              loading: () => const SizedBox.shrink(),
-              error: (_, __) => const SizedBox.shrink(),
-            ),
-
-            AppSpacing.gapNormal,
-
-            // Trend Chart
-            const SectionHeader(title: 'Spending Trend (Last 7 Days)').animate().fade(delay: 100.ms),
-            AppSpacing.gapSmall,
-            SizedBox(
-              height: 200,
-              child: dailySpendingAsync.when(
-                data: (daily) {
-                  if (daily.every((e) => e.value == 0)) {
-                    return const EmptyState(message: 'No spending this week', icon: Icons.show_chart);
-                  }
-                  final spots = daily.map((e) => FlSpot(e.key.toDouble(), e.value)).toList();
-                  return SpendingLineChart(spots: spots);
-                },
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (err, _) => Center(child: Text('Error: $err')),
-              ),
-            ).animate().fade(delay: 150.ms),
-
-            AppSpacing.gapNormal,
-
-            // Budget vs Actual
-            SectionHeader(title: 'Budget vs Actual ($_selectedPeriod)').animate().fade(delay: 200.ms),
-            AppSpacing.gapSmall,
-            SizedBox(
-              height: 250,
-              child: budgetAsync.when(
-                data: (budget) => spendingByCategoryAsync.when(
-                  data: (spending) {
-                    if (spending.isEmpty) return const EmptyState(message: 'No spending in this period', icon: Icons.pie_chart_outline);
-                    
-                    final groups = spending.entries.map((e) {
-                      final catName = e.key;
-                      final planned = budget.categoryBudgets[catName] ?? 1000.0;
-                      
-                      return BarGroup(
-                        label: catName,
-                        planned: planned.toDouble(),
-                        actual: e.value,
-                      );
-                    }).toList();
-                    
-                    return BudgetBarChart(groups: groups);
-                  },
-                  loading: () => const Center(child: CircularProgressIndicator()),
-                  error: (err, _) => Center(child: Text('Error: $err')),
-                ),
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (err, _) => Center(child: Text('Error: $err')),
-              ),
-            ).animate().fade(delay: 250.ms),
-            
-            AppSpacing.gapNormal,
-            
-            // Top Categories
-            SectionHeader(title: 'Category Breakdown ($_selectedPeriod)').animate().fade(delay: 300.ms),
-            AppSpacing.gapSmall,
-            
-            spendingByCategoryAsync.when(
-              data: (spending) {
-                if (spending.isEmpty) return const EmptyState(message: 'No transactions in this period', icon: Icons.category_outlined);
-                
-                final sortedEntries = spending.entries.toList()
-                  ..sort((a, b) => b.value.compareTo(a.value));
-                  
-                final total = sortedEntries.fold(0.0, (sum, e) => sum + e.value);
-                
-                return ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: sortedEntries.length.clamp(0, 8),
-                  separatorBuilder: (_, __) => const Divider(),
-                  itemBuilder: (context, index) {
-                    final e = sortedEntries[index];
-                    final catName = e.key;
-                    
-                    final percent = total > 0 ? (e.value / total) : 0.0;
-                    
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: CircleAvatar(
-                        backgroundColor: _getCategoryColor(catName).withValues(alpha: 0.2),
-                        child: Icon(_getCategoryIcon(catName), color: _getCategoryColor(catName)),
-                      ),
-                      title: Text(catName),
-                      subtitle: LinearProgressIndicator(
-                        value: percent,
-                        backgroundColor: context.colorScheme.surfaceContainerHighest,
-                        valueColor: AlwaysStoppedAnimation<Color>(_getCategoryColor(catName)),
-                      ),
-                      trailing: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            e.value.asCurrency,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          Text(
-                            percent.asPercentage,
-                            style: context.textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ).animate().fade(delay: 350.ms);
-              },
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => Center(child: Text('Error: $err')),
-            ),
-          ],
         ),
       ),
     );
   }
+}
 
-  Widget _buildSemStat(String label, double amount, {bool isHighlight = false}) {
+class _ChartCard extends StatelessWidget {
+  final Widget child;
+
+  const _ChartCard({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
+        child: child,
+      ),
+    );
+  }
+}
+
+class _CategoryBreakdown extends StatelessWidget {
+  final PeriodSummary summary;
+
+  const _CategoryBreakdown({required this.summary});
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = summary.expenseByCategory.entries.where((e) => e.value > 0).toList();
+    if (entries.isEmpty) {
+      return const EmptyState(
+        icon: Icons.category_outlined,
+        message: 'No expenses recorded in this period.',
+      );
+    }
+    final total = summary.expense;
+    final palette = context.appColors.chartPalette;
+
+    return Card(
+      child: Column(
+        children: [
+          for (var i = 0; i < entries.length; i++) ...[
+            if (i > 0)
+              Divider(height: 1, indent: AppSpacing.lg, endIndent: AppSpacing.lg, color: context.colorScheme.outlineVariant),
+            _CategoryRow(
+              category: entries[i].key,
+              amount: entries[i].value,
+              share: total > 0 ? entries[i].value / total : 0,
+              color: palette[entries[i].key.paletteIndex % palette.length],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CategoryRow extends StatelessWidget {
+  final TransactionCategory category;
+  final double amount;
+  final double share;
+  final Color color;
+
+  const _CategoryRow({
+    required this.category,
+    required this.amount,
+    required this.share,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 18,
+            backgroundColor: color.withValues(alpha: context.isDarkMode ? 0.22 : 0.14),
+            foregroundColor: color,
+            child: Icon(category.icon, size: 18),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        category.displayName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      amount.asCurrency,
+                      style: context.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(AppRadius.full),
+                        child: LinearProgressIndicator(
+                          value: share.clamp(0.0, 1.0),
+                          minHeight: 6,
+                          backgroundColor: context.colorScheme.surfaceContainerHighest,
+                          color: color,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    SizedBox(
+                      width: 40,
+                      child: Text(
+                        '${(share * 100).toStringAsFixed(0)}%',
+                        textAlign: TextAlign.end,
+                        style: context.textTheme.labelSmall?.copyWith(
+                          color: context.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SemesterCard extends StatelessWidget {
+  final SemesterSummary summary;
+
+  const _SemesterCard({required this.summary});
+
+  @override
+  Widget build(BuildContext context) {
+    final rangeEnd = summary.range.end.subtract(const Duration(days: 1));
+    return GradientCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.school_outlined, size: 20),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  summary.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textTheme.titleMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            '${summary.range.start.formattedShort} to ${rangeEnd.formatted}'
+            ' • ${summary.transactionCount} ${summary.transactionCount == 1 ? 'transaction' : 'transactions'}',
+            style: context.textTheme.bodySmall?.copyWith(color: Colors.white70),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Row(
+            children: [
+              Expanded(child: _SemesterFigure(label: 'Income', value: summary.income)),
+              Expanded(child: _SemesterFigure(label: 'Expenses', value: summary.expense)),
+              Expanded(child: _SemesterFigure(label: 'Savings', value: summary.savings, signed: true)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SemesterFigure extends StatelessWidget {
+  final String label;
+  final double value;
+  final bool signed;
+
+  const _SemesterFigure({required this.label, required this.value, this.signed = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = signed && value < 0 ? '-${value.abs().asCurrency}' : value.asCurrency;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Colors.white70, fontSize: 11)),
-        const SizedBox(height: 2),
-        Text(
-          '${AppConstants.currencySymbol}${amount.toStringAsFixed(0)}',
-          style: TextStyle(
-            color: isHighlight ? (amount >= 0 ? Colors.greenAccent : Colors.redAccent) : Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
+        Text(label, style: context.textTheme.labelSmall?.copyWith(color: Colors.white70)),
+        const SizedBox(height: AppSpacing.xxs),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            text,
+            style: context.textTheme.titleSmall?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],
     );
   }
+}
 
-  Color _getCategoryColor(String category) {
-    switch (category.toLowerCase()) {
-      case 'food': return Colors.orange;
-      case 'transport': return Colors.blue;
-      case 'entertainment':
-      case 'leisure': return Colors.purple;
-      case 'education':
-      case 'academics': return Colors.teal;
-      case 'shopping': return Colors.pink;
-      case 'utilities': return Colors.amber;
-      case 'income': return Colors.green;
-      default: return Colors.grey;
-    }
+/// Month-to-date spend against the monthly budget, and month-to-date food
+/// spend against the weekly meal budget scaled to a month. Nothing is
+/// assumed: a missing budget is shown as exactly that.
+class _BudgetVsActual extends ConsumerWidget {
+  const _BudgetVsActual();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final weeklyMealBudget = ref.watch(weeklyMealBudgetProvider);
+    return AsyncSection<MonthSummary>(
+      value: ref.watch(monthSummaryProvider),
+      data: (summary) {
+        final hasMealBudget = weeklyMealBudget != null && weeklyMealBudget > 0;
+        final monthlyFoodBudget = hasMealBudget ? weeklyMealBudget * AppConstants.weeksPerMonth : null;
+        return Card(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _BudgetLine(
+                  title: 'Overall spending',
+                  icon: Icons.account_balance_wallet_outlined,
+                  spent: summary.expense,
+                  budget: summary.monthlyBudget,
+                  missingLabel: 'No monthly budget set',
+                  caption: summary.hasBudget
+                      ? (summary.isOverBudget
+                          ? '${(summary.expense - summary.monthlyBudget!).asCurrency} over budget'
+                          : '${summary.remainingBudget!.asCurrency} left this month')
+                      : null,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Divider(height: 1, color: context.colorScheme.outlineVariant),
+                const SizedBox(height: AppSpacing.lg),
+                _BudgetLine(
+                  title: 'Food spending',
+                  icon: Icons.restaurant_outlined,
+                  spent: summary.foodExpense,
+                  budget: monthlyFoodBudget,
+                  missingLabel: 'No weekly meal budget set',
+                  caption: hasMealBudget
+                      ? '${weeklyMealBudget.asCurrency} per week, about ${monthlyFoodBudget!.asCurrency} a month'
+                      : null,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
+}
 
-  IconData _getCategoryIcon(String category) {
-    switch (category.toLowerCase()) {
-      case 'food': return Icons.restaurant;
-      case 'transport': return Icons.directions_car;
-      case 'entertainment':
-      case 'leisure': return Icons.movie;
-      case 'education':
-      case 'academics': return Icons.school;
-      case 'shopping': return Icons.shopping_bag;
-      case 'utilities': return Icons.bolt;
-      case 'income': return Icons.account_balance_wallet;
-      default: return Icons.more_horiz;
-    }
+class _BudgetLine extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  final double spent;
+  final double? budget;
+  final String missingLabel;
+  final String? caption;
+
+  const _BudgetLine({
+    required this.title,
+    required this.icon,
+    required this.spent,
+    required this.budget,
+    required this.missingLabel,
+    this.caption,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final hasBudget = budget != null && budget! > 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 20, color: context.colorScheme.primary),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                title,
+                style: context.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ),
+            Text(
+              spent.asCurrency,
+              style: context.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        if (hasBudget) ...[
+          BudgetUsageBar(spent: spent, budget: budget!),
+          if (caption != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              caption!,
+              style: context.textTheme.bodySmall?.copyWith(
+                color: context.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ] else
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  missingLabel,
+                  style: context.textTheme.bodySmall?.copyWith(
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () => context.pushNamed(RouteNames.settings),
+                child: const Text('Set budget'),
+              ),
+            ],
+          ),
+      ],
+    );
   }
 }

@@ -153,7 +153,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xxl),
-                _SectionLabel('About you'),
+                const _SectionLabel('About you'),
                 const SizedBox(height: AppSpacing.md),
                 AppTextField(
                   controller: _fullNameController,
@@ -183,7 +183,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   textInputAction: TextInputAction.next,
                 ),
                 const SizedBox(height: AppSpacing.xxl),
-                _SectionLabel('Academics'),
+                const _SectionLabel('Academics'),
                 const SizedBox(height: AppSpacing.md),
                 AppTextField(
                   controller: _registerNoController,
@@ -246,7 +246,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   onChanged: (val) => setState(() => _campus = val),
                 ),
                 const SizedBox(height: AppSpacing.xxl),
-                _SectionLabel('Money & meals'),
+                const _SectionLabel('Money & meals'),
                 const SizedBox(height: AppSpacing.md),
                 AppTextField(
                   controller: _budgetController,

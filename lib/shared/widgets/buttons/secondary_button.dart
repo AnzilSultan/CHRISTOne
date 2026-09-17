@@ -1,8 +1,8 @@
+import 'package:christone/config/theme/app_animations.dart';
+import 'package:christone/config/theme/app_radius.dart';
+import 'package:christone/core/extensions/context_extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:christone/config/theme/app_radius.dart';
-import 'package:christone/config/theme/app_animations.dart';
-import 'package:christone/core/extensions/context_extensions.dart';
 
 class SecondaryButton extends StatelessWidget {
   final String text;
@@ -22,7 +22,7 @@ class SecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget buttonContent = isLoading
+    final Widget buttonContent = isLoading
         ? SizedBox(
             width: 24,
             height: 24,
@@ -48,7 +48,7 @@ class SecondaryButton extends StatelessWidget {
             ],
           );
 
-    Widget button = OutlinedButton(
+    final Widget button = OutlinedButton(
       onPressed: isLoading ? null : onPressed,
       style: OutlinedButton.styleFrom(
         foregroundColor: context.colorScheme.primary,

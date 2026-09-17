@@ -11,6 +11,7 @@ import 'package:christone/features/campus/presentation/screens/campus_screen.dar
 import 'package:christone/features/campus/presentation/screens/community_lunch_screen.dart';
 import 'package:christone/features/campus/presentation/screens/event_detail_screen.dart';
 import 'package:christone/features/campus/presentation/screens/my_applications_screen.dart';
+import 'package:christone/features/campus/presentation/screens/my_registrations_screen.dart';
 import 'package:christone/features/campus/presentation/screens/project_detail_screen.dart';
 import 'package:christone/features/dashboard/presentation/screens/analytics_screen.dart';
 import 'package:christone/features/dashboard/presentation/screens/dashboard_screen.dart';
@@ -183,6 +184,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'my-applications',
                     name: RouteNames.myApplications,
                     builder: (context, state) => const MyApplicationsScreen(),
+                  ),
+                  GoRoute(
+                    path: 'my-registrations',
+                    name: RouteNames.myRegistrations,
+                    builder: (context, state) => const MyRegistrationsScreen(),
                   ),
                   GoRoute(
                     path: 'community-lunch',

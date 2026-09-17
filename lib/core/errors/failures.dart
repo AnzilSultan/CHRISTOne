@@ -2,7 +2,6 @@ import 'dart:developer' as developer;
 
 import 'package:christone/core/errors/exceptions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 
 /// A user-presentable failure. `message` is always safe to show in the UI;
 /// `details` holds the technical cause for logs and is never shown.

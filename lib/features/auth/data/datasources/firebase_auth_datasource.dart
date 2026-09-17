@@ -75,6 +75,7 @@ class FirebaseAuthDatasource {
         authSub?.cancel();
         authSub = null;
         stopDocListener();
+        controller.close();
       },
     );
     return controller.stream;

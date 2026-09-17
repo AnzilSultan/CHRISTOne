@@ -1,17 +1,20 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:go_router/go_router.dart';
-import 'package:christone/config/theme/app_animations.dart';
-import 'package:christone/config/theme/app_radius.dart';
-import 'package:christone/config/theme/app_spacing.dart';
 import 'package:christone/config/router/route_names.dart';
+import 'package:christone/config/theme/app_spacing.dart';
 import 'package:christone/core/extensions/context_extensions.dart';
+import 'package:christone/features/campus/domain/entities/event.dart';
+import 'package:christone/features/campus/domain/entities/project.dart';
 import 'package:christone/features/campus/presentation/providers/campus_provider.dart';
-import 'package:christone/shared/widgets/badges/status_badge.dart';
+import 'package:christone/features/campus/presentation/widgets/category_chips.dart';
+import 'package:christone/features/campus/presentation/widgets/community_lunch_banner.dart';
+import 'package:christone/features/campus/presentation/widgets/event_card.dart';
+import 'package:christone/features/campus/presentation/widgets/project_card.dart';
 import 'package:christone/shared/widgets/feedback/empty_state.dart';
+import 'package:christone/shared/widgets/feedback/error_state.dart';
 import 'package:christone/shared/widgets/feedback/shimmer_loading.dart';
 import 'package:christone/shared/widgets/inputs/app_text_field.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 class CampusScreen extends ConsumerStatefulWidget {
   const CampusScreen({super.key});
@@ -20,211 +23,179 @@ class CampusScreen extends ConsumerStatefulWidget {
   ConsumerState<CampusScreen> createState() => _CampusScreenState();
 }
 
-class _CampusScreenState extends ConsumerState<CampusScreen> with SingleTickerProviderStateMixin {
-  late TabController _tabController;
+class _CampusScreenState extends ConsumerState<CampusScreen>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabController;
+  late final TextEditingController _searchController;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
-    _tabController.addListener(() {
-      if (!_tabController.indexIsChanging) {
-        ref.read(selectedTabProvider.notifier).state = _tabController.index;
-      }
-    });
+    _searchController = TextEditingController(
+      text: ref.read(campusSearchQueryProvider),
+    );
   }
 
   @override
   void dispose() {
     _tabController.dispose();
+    _searchController.dispose();
     super.dispose();
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    ref.read(campusSearchQueryProvider.notifier).state = '';
   }
 
   @override
   Widget build(BuildContext context) {
-    // selectedTab is managed by the TabController listener above.
-    // We don't need to watch it here because TabBarView is driven by _tabController directly.
+    final query = ref.watch(campusSearchQueryProvider);
+    final openCount = ref.watch(openProjectsCountProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Campus Connect'),
+        title: const Text('Campus'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.lunch_dining_rounded),
-            tooltip: 'Community Lunch',
-            onPressed: () => context.pushNamed(RouteNames.communityLunch),
+            icon: const Icon(Icons.assignment_turned_in_outlined),
+            tooltip: 'My applications',
+            onPressed: () => context.pushNamed(RouteNames.myApplications),
           ),
           IconButton(
-            icon: const Icon(Icons.assignment_turned_in_outlined),
-            tooltip: 'My Applications',
-            onPressed: () => context.pushNamed(RouteNames.myApplications),
+            icon: const Icon(Icons.confirmation_number_outlined),
+            tooltip: 'My registrations',
+            onPressed: () => context.pushNamed(RouteNames.myRegistrations),
           ),
         ],
         bottom: TabBar(
           controller: _tabController,
-          tabs: const [
-            Tab(text: 'Projects'),
-            Tab(text: 'Events'),
+          tabs: [
+            Tab(
+              text: openCount > 0 ? 'Projects ($openCount open)' : 'Projects',
+            ),
+            const Tab(text: 'Events'),
           ],
         ),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: AppSpacing.edgeInsetsAllNormal,
-            child: AppTextField(
-              label: 'Search',
-              hint: 'Search...',
-              prefixIcon: Icons.search,
-              onChanged: (value) => ref.read(searchQueryProvider.notifier).state = value,
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.md,
+                AppSpacing.lg,
+                AppSpacing.sm,
+              ),
+              child: AppTextField(
+                label: 'Search',
+                hint: 'Search projects and events',
+                controller: _searchController,
+                prefixIcon: Icons.search_rounded,
+                textInputAction: TextInputAction.search,
+                suffixIcon:
+                    query.isEmpty
+                        ? null
+                        : IconButton(
+                          icon: const Icon(Icons.close_rounded),
+                          tooltip: 'Clear search',
+                          onPressed: _clearSearch,
+                        ),
+                onChanged:
+                    (value) =>
+                        ref.read(campusSearchQueryProvider.notifier).state =
+                            value,
+              ),
             ),
-          ),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: const [
-                _ProjectsView(),
-                _EventsView(),
-              ],
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: const [_ProjectsTab(), _EventsTab()],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-class _ProjectsView extends ConsumerWidget {
-  const _ProjectsView();
+class _ProjectsTab extends ConsumerWidget {
+  const _ProjectsTab();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final category = ref.watch(projectCategoryProvider);
-    final projectsAsync = ref.watch(projectsByCategoryProvider(category));
-    final searchQuery = ref.watch(searchQueryProvider).toLowerCase();
+    final category = ref.watch(projectCategoryFilterProvider);
+    final projects = ref.watch(projectsProvider);
+    final hasFilter =
+        category != null ||
+        ref.watch(campusSearchQueryProvider).trim().isNotEmpty;
 
     return Column(
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: AppSpacing.edgeInsetsHNormal,
-          child: Row(
-            children: ['All', 'academic', 'technical', 'cultural', 'social'].map((c) {
-              final isSelected = category == c || (category == null && c == 'All');
-              return Padding(
-                padding: const EdgeInsets.only(right: 8.0),
-                child: FilterChip(
-                  label: Text(c.toUpperCase()),
-                  selected: isSelected,
-                  onSelected: (selected) {
-                    ref.read(projectCategoryProvider.notifier).state = c == 'All' ? null : c;
-                  },
-                ),
-              );
-            }).toList(),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+          child: CategoryChips<ProjectCategory>(
+            items: ProjectCategory.values,
+            label: (c) => c.displayName,
+            selected: category,
+            onSelected:
+                (value) =>
+                    ref.read(projectCategoryFilterProvider.notifier).state =
+                        value,
           ),
         ),
-        const SizedBox(height: AppSpacing.normal),
         Expanded(
-          child: projectsAsync.when(
-            data: (projects) {
-              final filtered = projects.where((p) => p.title.toLowerCase().contains(searchQuery)).toList();
-              
-              if (filtered.isEmpty) {
-                return const EmptyState(
-                  icon: Icons.assignment_outlined,
-                  title: 'No Projects Found',
-                  message: 'Try adjusting your filters or search query.',
+          child: projects.when(
+            loading:
+                () => Padding(
+                  padding: AppSpacing.paddingAllLg,
+                  child: ShimmerLoading.list(),
+                ),
+            error:
+                (error, _) => ErrorState(
+                  error: error,
+                  onRetry: () => ref.invalidate(allProjectsProvider),
+                ),
+            data: (items) {
+              if (items.isEmpty) {
+                return EmptyState(
+                  icon: Icons.work_outline_rounded,
+                  title: hasFilter ? 'No matching projects' : 'No projects yet',
+                  message:
+                      hasFilter
+                          ? 'Try another category or a different search.'
+                          : 'Projects and in-house jobs will appear here once departments post them.',
+                  actionLabel: hasFilter ? 'Clear filters' : null,
+                  onAction:
+                      hasFilter
+                          ? () {
+                            ref
+                                .read(projectCategoryFilterProvider.notifier)
+                                .state = null;
+                            ref.read(campusSearchQueryProvider.notifier).state =
+                                '';
+                          }
+                          : null,
                 );
               }
-
               return ListView.separated(
-                padding: AppSpacing.edgeInsetsAllNormal,
-                itemCount: filtered.length,
-                separatorBuilder: (context, index) => const SizedBox(height: AppSpacing.normal),
-                itemBuilder: (context, index) {
-                  final project = filtered[index];
-                  return Card(
-                    elevation: 0,
-                    color: context.colorScheme.surfaceContainerLowest,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.lg),
-                      side: BorderSide(color: context.colorScheme.outlineVariant),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () {
-                        context.pushNamed(
-                          RouteNames.projectDetail, 
-                          pathParameters: {'id': project.id},
-                        );
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    project.title,
-                                    style: context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                                StatusBadge(
-                                  label: project.status.name.toUpperCase(),
-                                  status: project.status.name == 'open' ? BadgeStatus.open : BadgeStatus.closed,
-                                ),
-                              ],
-                            ),
-                        const SizedBox(height: AppSpacing.small),
-                        Text(
-                          project.description,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.textTheme.bodyMedium?.copyWith(color: context.colorScheme.onSurfaceVariant),
-                        ),
-                        const SizedBox(height: AppSpacing.normal),
-                        Row(
-                          children: [
-                            Icon(Icons.group_outlined, size: 16, color: context.colorScheme.primary),
-                            const SizedBox(width: AppSpacing.tiny),
-                            Text('${project.currentMembers}/${project.teamSize} members'),
-                            const Spacer(),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: context.colorScheme.primaryContainer,
-                                borderRadius: BorderRadius.circular(AppRadius.small),
-                              ),
-                              child: Text(
-                                project.category.toUpperCase(),
-                                style: context.textTheme.labelSmall?.copyWith(
-                                  color: context.colorScheme.onPrimaryContainer,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ).animate().fadeIn(duration: AppAnimations.normal).slideY(begin: 0.1, end: 0, curve: AppAnimations.entranceCurve);
-                },
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                  AppSpacing.lg,
+                  AppSpacing.xxl,
+                ),
+                itemCount: items.length,
+                separatorBuilder:
+                    (_, __) => const SizedBox(height: AppSpacing.md),
+                itemBuilder:
+                    (context, index) => ProjectCard(project: items[index]),
               );
             },
-            loading: () => ListView.builder(
-              padding: AppSpacing.edgeInsetsAllNormal,
-              itemCount: 3,
-              itemBuilder: (context, index) => Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.normal),
-                child: ShimmerLoading.card(),
-              ),
-            ),
-            error: (error, stack) => Center(child: Text('Error: $error')),
           ),
         ),
       ],
@@ -232,178 +203,105 @@ class _ProjectsView extends ConsumerWidget {
   }
 }
 
-class _EventsView extends ConsumerWidget {
-  const _EventsView();
+class _EventsTab extends ConsumerWidget {
+  const _EventsTab();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final category = ref.watch(eventCategoryProvider);
-    final eventsAsync = ref.watch(eventsByCategoryProvider(category));
-    final searchQuery = ref.watch(searchQueryProvider).toLowerCase();
+    final category = ref.watch(eventCategoryFilterProvider);
+    final events = ref.watch(filteredUpcomingEventsProvider);
+    final hasFilter =
+        category != null ||
+        ref.watch(campusSearchQueryProvider).trim().isNotEmpty;
 
     return Column(
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: AppSpacing.edgeInsetsHNormal,
-          child: Row(
-            children: ['All', 'workshop', 'seminar', 'cultural', 'hackathon'].map((c) {
-              final isSelected = category == c || (category == null && c == 'All');
-              return Padding(
-                padding: const EdgeInsets.only(right: 8.0),
-                child: FilterChip(
-                  label: Text(c.toUpperCase()),
-                  selected: isSelected,
-                  onSelected: (selected) {
-                    ref.read(eventCategoryProvider.notifier).state = c == 'All' ? null : c;
-                  },
-                ),
-              );
-            }).toList(),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+          child: CategoryChips<EventCategory>(
+            items: EventCategory.filterable,
+            label: (c) => c.displayName,
+            selected: category,
+            onSelected:
+                (value) =>
+                    ref.read(eventCategoryFilterProvider.notifier).state =
+                        value,
           ),
         ),
-        const SizedBox(height: AppSpacing.normal),
         Expanded(
-          child: eventsAsync.when(
-            data: (events) {
-              final filtered = events.where((e) => e.title.toLowerCase().contains(searchQuery)).toList();
-              
-              if (filtered.isEmpty) {
-                return const EmptyState(
-                  icon: Icons.event_outlined,
-                  title: 'No Events Found',
-                  message: 'Try adjusting your filters or search query.',
-                );
-              }
-
-              return ListView.separated(
-                padding: AppSpacing.edgeInsetsAllNormal,
-                itemCount: filtered.length,
-                separatorBuilder: (context, index) => const SizedBox(height: AppSpacing.normal),
-                itemBuilder: (context, index) {
-                  final event = filtered[index];
-                  return Card(
-                    elevation: 0,
-                    color: context.colorScheme.surfaceContainerLowest,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.lg),
-                      side: BorderSide(color: context.colorScheme.outlineVariant),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () {
-                        context.pushNamed(
-                          RouteNames.eventDetail, 
-                          pathParameters: {'id': event.id},
-                        );
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                          width: 60,
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: context.colorScheme.primaryContainer,
-                            borderRadius: BorderRadius.circular(AppRadius.normal),
-                          ),
-                          child: Column(
-                            children: [
-                              Text(
-                                '${event.eventDate.day}',
-                                style: context.textTheme.titleLarge?.copyWith(
-                                  color: context.colorScheme.onPrimaryContainer,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              Text(
-                                _getMonth(event.eventDate.month),
-                                style: context.textTheme.labelMedium?.copyWith(
-                                  color: context.colorScheme.onPrimaryContainer,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.normal),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                event.title,
-                                style: context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 4),
-                              Row(
-                                children: [
-                                  Icon(Icons.location_on_outlined, size: 14, color: context.colorScheme.onSurfaceVariant),
-                                  const SizedBox(width: 4),
-                                  Expanded(
-                                    child: Text(
-                                      event.venue,
-                                      style: context.textTheme.bodySmall?.copyWith(color: context.colorScheme.onSurfaceVariant),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  StatusBadge(
-                                    label: event.isRegistrationOpen ? 'OPEN' : 'CLOSED',
-                                    status: event.isRegistrationOpen ? BadgeStatus.open : BadgeStatus.closed,
-                                  ),
-                                  const Spacer(),
-                                  if (event.entryFee != null && event.entryFee! > 0)
-                                    Text(
-                                      '\$${event.entryFee}',
-                                      style: context.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold),
-                                    )
-                                  else
-                                    Text(
-                                      'FREE',
-                                      style: context.textTheme.labelLarge?.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                        color: context.appColors.success,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                          ],
-                        ),
+          child: events.when(
+            loading:
+                () => Padding(
+                  padding: AppSpacing.paddingAllLg,
+                  child: ShimmerLoading.list(),
+                ),
+            error:
+                (error, _) => ErrorState(
+                  error: error,
+                  onRetry: () => ref.invalidate(upcomingEventsProvider),
+                ),
+            data: (items) {
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                  AppSpacing.lg,
+                  AppSpacing.xxl,
+                ),
+                children: [
+                  if (category == null) ...[
+                    const CommunityLunchBanner(),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+                  if (items.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xxl),
+                      child: EmptyState(
+                        icon: Icons.event_busy_outlined,
+                        title:
+                            hasFilter
+                                ? 'No matching events'
+                                : 'No upcoming events',
+                        message:
+                            hasFilter
+                                ? 'Try another category or a different search.'
+                                : 'Upcoming workshops, seminars and fests will appear here.',
+                        actionLabel: hasFilter ? 'Clear filters' : null,
+                        onAction:
+                            hasFilter
+                                ? () {
+                                  ref
+                                      .read(
+                                        eventCategoryFilterProvider.notifier,
+                                      )
+                                      .state = null;
+                                  ref
+                                      .read(campusSearchQueryProvider.notifier)
+                                      .state = '';
+                                }
+                                : null,
+                      ),
+                    )
+                  else ...[
+                    Text(
+                      '${items.length} upcoming',
+                      style: context.textTheme.labelLarge?.copyWith(
+                        color: context.colorScheme.onSurfaceVariant,
                       ),
                     ),
-                  ).animate().fadeIn(duration: AppAnimations.normal).slideX(begin: 0.1, end: 0, curve: AppAnimations.entranceCurve);
-                },
+                    const SizedBox(height: AppSpacing.sm),
+                    for (var i = 0; i < items.length; i++) ...[
+                      EventCard(event: items[i]),
+                      if (i < items.length - 1)
+                        const SizedBox(height: AppSpacing.md),
+                    ],
+                  ],
+                ],
               );
             },
-            loading: () => ListView.builder(
-              padding: AppSpacing.edgeInsetsAllNormal,
-              itemCount: 3,
-              itemBuilder: (context, index) => Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.normal),
-                child: ShimmerLoading.card(),
-              ),
-            ),
-            error: (error, stack) => Center(child: Text('Error: $error')),
           ),
         ),
       ],
     );
-  }
-  
-  String _getMonth(int month) {
-    const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-    return months[month - 1];
   }
 }

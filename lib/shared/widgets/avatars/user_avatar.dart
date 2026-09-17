@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:christone/core/extensions/string_extensions.dart';
+import 'package:flutter/material.dart';
 
 class UserAvatar extends StatelessWidget {
   final String? imageUrl;
@@ -21,7 +21,7 @@ class UserAvatar extends StatelessWidget {
     final theme = Theme.of(context);
     final radius = size / 2;
 
-    Widget avatar = CircleAvatar(
+    final Widget avatar = CircleAvatar(
       radius: radius,
       backgroundColor: theme.colorScheme.primaryContainer,
       child: _buildContent(theme),
