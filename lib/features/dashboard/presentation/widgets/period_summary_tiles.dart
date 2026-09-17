@@ -20,37 +20,44 @@ class PeriodSummaryTiles extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final netColor = summary.net >= 0 ? colors.savings : colors.expense;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: _SummaryTile(
-            label: 'Income',
-            value: summary.income,
-            icon: Icons.arrow_downward_rounded,
-            color: colors.income,
+    // IntrinsicHeight gives the Row a real height to stretch its children to.
+    // Without it, a stretch-aligned Row placed in a scrollable (unbounded
+    // height) throws "BoxConstraints forces an infinite height" during
+    // layout, which aborts the whole sliver list's paint and leaves the
+    // Dashboard blank.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _SummaryTile(
+              label: 'Income',
+              value: summary.income,
+              icon: Icons.arrow_downward_rounded,
+              color: colors.income,
+            ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: _SummaryTile(
-            label: 'Expenses',
-            value: summary.expense,
-            icon: Icons.arrow_upward_rounded,
-            color: colors.expense,
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: _SummaryTile(
+              label: 'Expenses',
+              value: summary.expense,
+              icon: Icons.arrow_upward_rounded,
+              color: colors.expense,
+            ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: _SummaryTile(
-            label: 'Net (${period.label.toLowerCase()})',
-            value: summary.net,
-            icon: summary.net >= 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
-            color: netColor,
-            signed: true,
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: _SummaryTile(
+              label: 'Net (${period.label.toLowerCase()})',
+              value: summary.net,
+              icon: summary.net >= 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
+              color: netColor,
+              signed: true,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
