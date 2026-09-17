@@ -48,3 +48,8 @@ app.*.map.json
 scripts/serviceAccountKey.json
 scripts/node_modules/
 scripts/package-lock.json
+
+# Release signing (never commit real credentials)
+android/key.properties
+android/app/*.keystore
+android/app/*.jks
