@@ -120,7 +120,10 @@ class _BudgetHero extends StatelessWidget {
             (isOver ? -remaining : remaining).asCurrency,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: context.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+            style: context.textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
           ),
           Text(
             isOver ? 'over budget this month' : 'remaining this month',

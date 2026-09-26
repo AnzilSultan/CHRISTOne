@@ -32,6 +32,13 @@ abstract final class AppTypography {
         letterSpacing: 0,
         color: colorScheme.onSurface,
       ),
+      headlineSmall: GoogleFonts.plusJakartaSans(
+        fontSize: 24,
+        fontWeight: FontWeight.w400,
+        height: 1.33,
+        letterSpacing: 0,
+        color: colorScheme.onSurface,
+      ),
       titleLarge: GoogleFonts.plusJakartaSans(
         fontSize: 18,
         fontWeight: FontWeight.w600,
