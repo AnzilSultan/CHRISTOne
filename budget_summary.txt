@@ -1,4 +1,4 @@
 CHRISTOne Budget Summary
-Monthly Budget: 10000
+Monthly Budget: 12000
 Monthly Spending: 4500
 Remaining Budget: 5500
